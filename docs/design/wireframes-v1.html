@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KinPulse Mockups</title>
+<style>
+:root{
+  --bg:#f3f4f6; --page-ink:#111827; --muted:#6b7280;
+  --phone:#ffffff; --frame:#1f2937; --surface:#f8fafc; --card:#ffffff; --line:#e5e7eb;
+  --ink:#0f172a; --sub:#64748b;
+  --primary:#0f766e; --primary-soft:#ccfbf1; --on-primary:#ffffff;
+  --spo2:#0ea5e9; --pr:#e11d48; --warn:#b45309; --warn-soft:#fef3c7;
+  --bad:#b91c1c; --bad-soft:#fee2e2; --ok:#15803d; --ok-soft:#dcfce7;
+  --sim:#7c3aed; --sim-soft:#ede9fe;
+  --sim-app:#1e293b; --sim-card:#273449; --sim-ink:#e2e8f0; --sim-sub:#94a3b8; --sim-accent:#f59e0b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0f14; --page-ink:#e5e7eb; --muted:#9ca3af;
+    --phone:#0f172a; --frame:#374151; --surface:#111827; --card:#1e293b; --line:#334155;
+    --ink:#f1f5f9; --sub:#94a3b8;
+    --primary:#2dd4bf; --primary-soft:#134e4a; --on-primary:#042f2e;
+    --warn-soft:#422006; --bad-soft:#450a0a; --ok-soft:#052e16; --sim-soft:#2e1065;
+    --warn:#fbbf24; --bad:#f87171; --ok:#4ade80; --sim:#c4b5fd;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#0b0f14; --page-ink:#e5e7eb; --muted:#9ca3af;
+    --phone:#0f172a; --frame:#374151; --surface:#111827; --card:#1e293b; --line:#334155;
+    --ink:#f1f5f9; --sub:#94a3b8;
+    --primary:#2dd4bf; --primary-soft:#134e4a; --on-primary:#042f2e;
+    --warn-soft:#422006; --bad-soft:#450a0a; --ok-soft:#052e16; --sim-soft:#2e1065;
+    --warn:#fbbf24; --bad:#f87171; --ok:#4ade80; --sim:#c4b5fd;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--page-ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1340px;margin:0 auto;padding:32px 16px 8px}
+h1{margin:0 0 4px;font-size:26px}
+header p{margin:0;color:var(--muted);max-width:760px}
+section{max-width:1340px;margin:0 auto;padding:24px 16px}
+section>h2{font-size:18px;margin:0 0 4px}
+section>p{margin:0 0 18px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:28px}
+figure{margin:0;width:300px;max-width:100%}
+figcaption{margin-top:10px;font-size:13px;color:var(--muted)}
+figcaption b{color:var(--page-ink);display:block;font-size:14px}
+.phone{width:300px;max-width:100%;height:620px;border:10px solid var(--frame);border-radius:38px;background:var(--phone);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:11px;color:var(--sub);flex:none}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 16px 10px;flex:none}
+.bar h3{margin:0;font-size:18px;color:var(--ink);flex:1}
+.bar .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--sub);font-size:16px}
+.body{flex:1;overflow:hidden;padding:0 14px;background:var(--phone)}
+.nav{flex:none;display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:8px 0 12px;background:var(--phone)}
+.nav span{font-size:10px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav span i{font-style:normal;font-size:16px}
+.nav span.on{color:var(--primary);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;color:var(--ink)}
+.muted{color:var(--sub);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.c-ok{background:var(--ok-soft);color:var(--ok)}
+.c-warn{background:var(--warn-soft);color:var(--warn)}
+.c-bad{background:var(--bad-soft);color:var(--bad)}
+.c-sim{background:var(--sim-soft);color:var(--sim)}
+.c-pri{background:var(--primary-soft);color:var(--primary)}
+.big{display:flex;gap:10px}
+.metric{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;color:var(--ink)}
+.metric .lbl{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.metric .val{font-size:40px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.metric .val small{font-size:14px;font-weight:500;color:var(--sub);margin-left:2px}
+.spo2 .val{color:var(--spo2)} .pr .val{color:var(--pr)}
+.btn{display:flex;justify-content:center;align-items:center;gap:6px;border-radius:999px;padding:11px;font-weight:600;font-size:13px;border:1px solid transparent}
+.btn.p{background:var(--primary);color:var(--on-primary)}
+.btn.o{border-color:var(--line);color:var(--ink);background:var(--card)}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border:0}
+.av{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);font-size:17px;flex:none}
+.grow{flex:1;min-width:0}
+.t{font-weight:600;font-size:13.5px}
+.rssi{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.rssi i{width:3px;background:var(--primary);border-radius:1px}
+.rssi i.off{background:var(--line)}
+.steps .s{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:13px;color:var(--ink)}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;flex:none}
+.d-done{background:var(--ok);color:#fff} .d-now{border:2px solid var(--primary);color:var(--primary)} .d-todo{border:2px solid var(--line)}
+svg{display:block}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:10px}
+.seg span{flex:1;text-align:center;font-size:12px;padding:5px;border-radius:999px;color:var(--sub)}
+.seg span.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+.kv span:first-child{color:var(--sub)}
+.toggle{width:34px;height:20px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px}
+.toggle.on{background:var(--primary)} .toggle.on::after{left:16px}
+.banner{border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:10px}
+
+/* Simulator theme: dark "instrument" look so it's never confused with the Health App */
+.simapp{background:var(--sim-app)!important;color:var(--sim-ink)}
+.simapp .status{color:var(--sim-sub)}
+.simapp .bar h3{color:var(--sim-ink)}
+.simapp .body{background:var(--sim-app)}
+.simapp .card{background:var(--sim-card);border-color:#334155;color:var(--sim-ink)}
+.simapp .muted{color:var(--sim-sub)}
+.simapp .nav{background:var(--sim-app);border-color:#334155}
+.simapp .nav span{color:var(--sim-sub)} .simapp .nav span.on{color:var(--sim-accent)}
+.simapp .kv{border-color:#334155} .simapp .kv span:first-child{color:var(--sim-sub)}
+.simapp .btn.p{background:var(--sim-accent);color:#1e293b}
+.simapp .btn.o{background:transparent;border-color:#475569;color:var(--sim-ink)}
+.simapp .toggle{background:#475569} .simapp .toggle.on{background:var(--sim-accent)}
+.slider{height:6px;border-radius:999px;background:#475569;position:relative;margin:8px 0 4px}
+.slider b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--sim-accent)}
+.slider i{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;margin-left:-8px}
+.pill{display:inline-block;font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid #475569;color:var(--sim-ink);margin:0 4px 6px 0}
+.pill.on{background:var(--sim-accent);border-color:var(--sim-accent);color:#1e293b;font-weight:600}
+.log{font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.log div{padding:5px 0;border-bottom:1px solid #334155}
+.log .tx{color:#7dd3fc} .log .rx{color:#86efac} .log .ev{color:#fcd34d}
+.check{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}
+.check i{width:14px;height:14px;border-radius:4px;border:1.5px solid #64748b;flex:none}
+.check i.on{background:var(--sim-accent);border-color:var(--sim-accent)}
+.pulse{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.legend{max-width:1340px;margin:0 auto;padding:8px 16px 40px;color:var(--muted);font-size:13px}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>KinPulse: Phase 1 screen mockups</h1>
+  <p>Pulse oximetry only. The Health App (light, teal) is the patient-facing BLE central. The Device Simulator (dark, amber) is a developer tool, styled differently on purpose so the two are never confused. See <code>DESIGN.md</code> for behaviour behind each screen.</p>
+</header>
+
+<!-- ======================= HEALTH APP ======================= -->
+<section>
+  <h2>Health App: core flow</h2>
+  <p>Home → add device → connect → live reading → history.</p>
+  <div class="row">
+
+    <!-- H1 Home -->
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><h3>Good morning</h3><span class="ic">⚙</span></div>
+        <div class="body">
+          <div class="card" style="display:flex;align-items:center;gap:10px">
+            <div class="av">◉</div>
+            <div class="grow"><div class="t">SIM-PLX-01</div><div class="muted">Pulse oximeter · Connected · 🔋 82%</div></div>
+            <span class="chip c-ok">Live</span>
+          </div>
+          <div class="muted" style="margin:4px 2px 6px">Latest reading · 2 min ago <span class="chip c-sim">SIMULATED</span></div>
+          <div class="big" style="margin-bottom:10px">
+            <div class="metric spo2"><div class="lbl">SpO₂</div><div class="val">98<small>%</small></div></div>
+            <div class="metric pr"><div class="lbl">Pulse</div><div class="val">72<small>bpm</small></div></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between"><span class="t">Last 7 days</span><span class="muted">SpO₂ daily avg</span></div>
+            <svg viewBox="0 0 260 70" width="100%" height="70" aria-label="7-day SpO2 trend">
+              <line x1="0" y1="60" x2="260" y2="60" stroke="var(--line)"/>
+              <polyline fill="none" stroke="var(--spo2)" stroke-width="2.5" stroke-linejoin="round" points="10,22 50,18 90,26 130,20 170,30 210,19 250,16"/>
+              <g fill="var(--spo2)"><circle cx="10" cy="22" r="3"/><circle cx="50" cy="18" r="3"/><circle cx="90" cy="26" r="3"/><circle cx="130" cy="20" r="3"/><circle cx="170" cy="30" r="3"/><circle cx="210" cy="19" r="3"/><circle cx="250" cy="16" r="4"/></g>
+            </svg>
+            <div class="muted" style="display:flex;justify-content:space-between"><span>Tue</span><span>Mon</span></div>
+          </div>
+          <div class="btn p">▶ Open live view</div>
+        </div>
+        <div class="nav"><span class="on"><i>⌂</i>Home</span><span><i>◉</i>Live</span><span><i>☰</i>History</span><span><i>⌁</i>Devices</span></div>
+      </div>
+      <figcaption><b>H1 · Home</b>Device status, latest values, 7-day trend. Simulated data carries a badge and is left out of trends by default.</figcaption>
+    </figure>
+
+    <!-- H2 Add device -->
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><span class="ic">←</span><h3>Add a device</h3></div>
+        <div class="body">
+          <div class="seg"><span class="on">Oximeter</span><span>Scale</span><span>BP</span><span>Glucose</span></div>
+          <div class="banner c-pri">Turn on your oximeter and keep it close to your phone.</div>
+          <div class="muted" style="display:flex;align-items:center;gap:6px;margin:2px 2px 6px"><span class="pulse"></span> Scanning for devices with service 0x1822…</div>
+          <div class="card list" style="padding:4px 12px">
+            <div class="it"><div class="av">◉</div><div class="grow"><div class="t">SIM-PLX-01</div><div class="muted">KinPulse Simulator</div></div><span class="rssi"><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:12px"></i></span></div>
+            <div class="it"><div class="av">◉</div><div class="grow"><div class="t">Nonin3230_502…</div><div class="muted">Nonin Medical</div></div><span class="rssi"><i style="height:4px"></i><i style="height:7px"></i><i class="off" style="height:10px"></i><i class="off" style="height:12px"></i></span></div>
+          </div>
+          <div class="muted" style="margin:8px 2px">Don't see your device? It must support the standard Bluetooth Pulse Oximeter profile.</div>
+        </div>
+        <div class="nav"><span><i>⌂</i>Home</span><span><i>◉</i>Live</span><span><i>☰</i>History</span><span class="on"><i>⌁</i>Devices</span></div>
+      </div>
+      <figcaption><b>H2 · Scan</b>Filtered to the selected device type's service UUID; sorted by signal strength. Unsupported devices never appear.</figcaption>
+    </figure>
+
+    <!-- H3 Connecting -->
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><span class="ic">←</span><h3>Connecting</h3></div>
+        <div class="body">
+          <div class="card" style="text-align:center;padding:18px 12px">
+            <div class="av" style="margin:0 auto 8px;width:56px;height:56px;font-size:26px;border-radius:18px">◉</div>
+            <div class="t">SIM-PLX-01</div><div class="muted">KinPulse · SIM-0001 · FW 0.1.0</div>
+          </div>
+          <div class="card steps">
+            <div class="s"><span class="dot d-done">✓</span>Connected</div>
+            <div class="s"><span class="dot d-done">✓</span>Found pulse oximeter service</div>
+            <div class="s"><span class="dot d-done">✓</span>Read features: SpO₂, pulse, perfusion, status</div>
+            <div class="s"><span class="dot d-now">•</span>Subscribing to live readings…</div>
+            <div class="s" style="color:var(--sub)"><span class="dot d-todo"></span>Ready</div>
+          </div>
+          <div class="card">
+            <div class="muted">Name this device</div>
+            <div style="border-bottom:2px solid var(--primary);padding:6px 0;font-weight:600">Mom's oximeter</div>
+          </div>
+          <div class="btn o">Cancel</div>
+        </div>
+      </div>
+      <figcaption><b>H3 · Connect &amp; configure</b>Mirrors the state machine (DESIGN §6.3) so failures show <i>which</i> step broke.</figcaption>
+    </figure>
+
+    <!-- H4 Live -->
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><h3>Live</h3><span class="chip c-ok">● Streaming 1 Hz</span></div>
+        <div class="body">
+          <div class="big" style="margin-bottom:10px">
+            <div class="metric spo2"><div class="lbl">SpO₂</div><div class="val">97<small>%</small></div></div>
+            <div class="metric pr"><div class="lbl">Pulse</div><div class="val">74<small>bpm</small></div></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="t">Last 5 minutes</span><span class="chip c-sim">SIMULATED</span></div>
+            <svg viewBox="0 0 260 110" width="100%" height="110" aria-label="Live SpO2 and pulse">
+              <text x="0" y="10" font-size="9" fill="var(--sub)">SpO₂</text>
+              <polyline fill="none" stroke="var(--spo2)" stroke-width="2" points="0,30 20,28 40,30 60,27 80,29 100,28 120,31 140,29 160,30 180,28 200,27 220,29 240,30 260,28"/>
+              <line x1="0" y1="55" x2="260" y2="55" stroke="var(--line)"/>
+              <text x="0" y="68" font-size="9" fill="var(--sub)">Pulse</text>
+              <polyline fill="none" stroke="var(--pr)" stroke-width="2" points="0,90 20,86 40,92 60,88 80,84 100,89 120,93 140,87 160,85 180,90 200,88 220,86 240,91 260,88"/>
+            </svg>
+          </div>
+          <div class="card" style="display:flex;gap:8px;align-items:center">
+            <div class="grow"><div class="muted">Signal quality</div><div class="t">Good · Perfusion 3.5%</div></div>
+            <span class="chip c-ok">Validated</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <div class="btn p" style="flex:1">● Record</div>
+            <div class="btn o" style="flex:1">Spot-check</div>
+          </div>
+        </div>
+        <div class="nav"><span><i>⌂</i>Home</span><span class="on"><i>◉</i>Live</span><span><i>☰</i>History</span><span><i>⌁</i>Devices</span></div>
+      </div>
+      <figcaption><b>H4 · Live reading</b>Large tabular numbers, 5-minute in-memory trend, decoded status as plain-language quality. Nothing is stored unless a session is recording or a spot-check arrives.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<section>
+  <h2>Health App: states, history, device</h2>
+  <p>How status flags (DESIGN §9) surface to the user, plus stored data.</p>
+  <div class="row">
+
+    <!-- H5 Sensor state -->
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><h3>Live</h3><span class="chip c-warn">● Check sensor</span></div>
+        <div class="body">
+          <div class="big" style="margin-bottom:10px">
+            <div class="metric spo2"><div class="lbl">SpO₂</div><div class="val" style="color:var(--sub)">—</div></div>
+            <div class="metric pr"><div class="lbl">Pulse</div><div class="val" style="color:var(--sub)">—</div></div>
+          </div>
+          <div class="banner c-warn"><b>Finger not detected.</b><br>Place your finger fully in the oximeter and keep your hand still.</div>
+          <div class="card">
+            <div class="t" style="margin-bottom:6px">Other states this screen handles</div>
+            <div class="kv"><span>Measuring / warm-up</span><span class="chip c-pri">Measuring…</span></div>
+            <div class="kv"><span>Early estimate</span><span class="chip c-pri">Provisional</span></div>
+            <div class="kv"><span>Low perfusion / motion</span><span class="chip c-warn">Weak signal</span></div>
+            <div class="kv"><span>Questionable reading</span><span class="chip c-warn">Questionable</span></div>
+            <div class="kv"><span>Device malfunction</span><span class="chip c-bad">Device error</span></div>
+            <div class="kv"><span>Link lost</span><span class="chip c-bad">Reconnecting 4s</span></div>
+          </div>
+        </div>
+        <div class="nav"><span><i>⌂</i>Home</span><span class="on"><i>◉</i>Live</span><span><i>☰</i>History</span><span><i>⌁</i>Devices</span></div>
+      </div>
+      <figcaption><b>H5 · Sensor &amp; quality states</b>Numbers are hidden when the device says they're unavailable, so a stale value is never shown as current.</figcaption>
+    </figure>
+
+    <!-- H6 History -->
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><h3>History</h3><span class="ic">⇩</span></div>
+        <div class="body">
+          <div class="seg"><span>Day</span><span class="on">Week</span><span>Month</span></div>
+          <div class="card">
+            <div class="muted">SpO₂ range per day</div>
+            <svg viewBox="0 0 260 90" width="100%" height="90" aria-label="SpO2 daily range">
+              <line x1="0" y1="80" x2="260" y2="80" stroke="var(--line)"/>
+              <g stroke="var(--spo2)" stroke-width="10" stroke-linecap="round" opacity=".85">
+                <line x1="20" y1="18" x2="20" y2="34"/><line x1="56" y1="14" x2="56" y2="30"/><line x1="92" y1="20" x2="92" y2="44"/>
+                <line x1="128" y1="16" x2="128" y2="30"/><line x1="164" y1="22" x2="164" y2="52"/><line x1="200" y1="14" x2="200" y2="28"/><line x1="236" y1="12" x2="236" y2="26"/>
+              </g>
+            </svg>
+          </div>
+          <div class="card list" style="padding:2px 12px">
+            <div class="it"><div class="grow"><div class="t">Session · 12 min</div><div class="muted">Today 7:30 · SpO₂ 95–99 · PR 64–81</div></div><span class="chip c-sim">SIM</span></div>
+            <div class="it"><div class="grow"><div class="t">Spot-check · 97% · 80 bpm</div><div class="muted">Today 7:12</div></div><span class="chip c-sim">SIM</span></div>
+            <div class="it"><div class="grow"><div class="t">Spot-check · 93% · 88 bpm</div><div class="muted">Yesterday 21:04</div></div><span class="chip c-warn">Questionable</span></div>
+            <div class="it"><div class="grow"><div class="t">Spot-check · 98% · 70 bpm</div><div class="muted">Yesterday 8:40 · clock not set</div></div><span class="chip c-ok">Valid</span></div>
+          </div>
+        </div>
+        <div class="nav"><span><i>⌂</i>Home</span><span><i>◉</i>Live</span><span class="on"><i>☰</i>History</span><span><i>⌁</i>Devices</span></div>
+      </div>
+      <figcaption><b>H6 · History</b>Daily min–max bars plus a list of spot-checks and sessions, each with a quality chip. Export (⇩) as CSV for now, FHIR in Phase 3.</figcaption>
+    </figure>
+
+    <!-- H7 Session detail -->
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><span class="ic">←</span><h3>Session</h3><span class="chip c-sim">SIMULATED</span></div>
+        <div class="body">
+          <div class="muted" style="margin:0 2px 8px">Today 7:30–7:42 · SIM-PLX-01 · 720 samples (702 valid)</div>
+          <div class="card">
+            <svg viewBox="0 0 260 120" width="100%" height="120" aria-label="Session chart">
+              <text x="0" y="10" font-size="9" fill="var(--sub)">SpO₂ %</text>
+              <polyline fill="none" stroke="var(--spo2)" stroke-width="2" points="0,26 30,25 60,27 90,24 120,40 135,52 150,44 180,28 210,26 240,25 260,24"/>
+              <rect x="112" y="16" width="44" height="44" fill="var(--warn)" opacity=".12"/>
+              <text x="114" y="72" font-size="8" fill="var(--warn)">weak signal</text>
+              <line x1="0" y1="80" x2="260" y2="80" stroke="var(--line)"/>
+              <polyline fill="none" stroke="var(--pr)" stroke-width="2" points="0,104 30,100 60,106 90,98 120,94 150,99 180,102 210,100 240,104 260,101"/>
+            </svg>
+          </div>
+          <div class="card">
+            <div class="kv"><span>SpO₂ min / avg / max</span><span>95 / 97.4 / 99 %</span></div>
+            <div class="kv"><span>Pulse min / avg / max</span><span>64 / 72 / 81 bpm</span></div>
+            <div class="kv"><span>Perfusion avg</span><span>3.2 %</span></div>
+            <div class="kv"><span>Weak-signal time</span><span>48 s</span></div>
+          </div>
+          <div class="card"><div class="muted">Note</div><div>After morning walk</div></div>
+        </div>
+      </div>
+      <figcaption><b>H7 · Session detail</b>Summary stats are computed over <i>valid</i> samples only; poor-signal stretches are shaded, not hidden.</figcaption>
+    </figure>
+
+    <!-- H8 Device detail -->
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><span class="ic">←</span><h3>Mom's oximeter</h3></div>
+        <div class="body">
+          <div class="card">
+            <div class="kv"><span>Status</span><span class="chip c-ok">Connected</span></div>
+            <div class="kv"><span>Battery</span><span>82%</span></div>
+            <div class="kv"><span>Manufacturer</span><span>KinPulse</span></div>
+            <div class="kv"><span>Model / Serial</span><span>PLX-SIM / SIM-0001</span></div>
+            <div class="kv"><span>Firmware</span><span>0.1.0</span></div>
+            <div class="kv"><span>Last seen</span><span>now</span></div>
+          </div>
+          <div class="card">
+            <div class="t" style="margin-bottom:4px">Supports</div>
+            <span class="chip c-pri">Continuous</span> <span class="chip c-pri">Spot-check</span> <span class="chip c-pri">Perfusion</span> <span class="chip c-pri">Status</span> <span class="chip" style="border:1px dashed var(--line);color:var(--sub)">Stored records</span>
+          </div>
+          <div class="card" style="display:flex;align-items:center;gap:10px">
+            <div class="grow"><div class="t">Auto-reconnect</div><div class="muted">Reconnect when in range</div></div><span class="toggle on"></span>
+          </div>
+          <div class="card" style="display:flex;align-items:center;gap:10px">
+            <div class="grow"><div class="t">Include simulated data in trends</div><div class="muted">For development only</div></div><span class="toggle"></span>
+          </div>
+          <div class="btn o" style="color:var(--bad)">Forget device</div>
+        </div>
+        <div class="nav"><span><i>⌂</i>Home</span><span><i>◉</i>Live</span><span><i>☰</i>History</span><span class="on"><i>⌁</i>Devices</span></div>
+      </div>
+      <figcaption><b>H8 · Device detail</b>Identity from Device Information, capabilities from PLX Features, per-device settings.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ======================= SIMULATOR ======================= -->
+<section>
+  <h2>Device Simulator (Android developer tool)</h2>
+  <p>Dark amber theme. Each tab maps to a component in DESIGN §10.</p>
+  <div class="row">
+
+    <!-- S1 Control -->
+    <figure>
+      <div class="phone simapp">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><h3>SIM-PLX-01</h3><span class="chip" style="background:#14532d;color:#86efac">● Advertising</span></div>
+        <div class="body">
+          <div class="card">
+            <div class="kv"><span>Service</span><span>Pulse Oximeter 0x1822</span></div>
+            <div class="kv"><span>Central</span><span>Pixel 8 · 5C:…:A1</span></div>
+            <div class="kv"><span>Subscriptions</span><span>2A5F ✓ · 2A5E ✓</span></div>
+            <div class="kv"><span>Sent</span><span>1,284 notif · 3 ind</span></div>
+          </div>
+          <div class="card">
+            <div class="muted">Scenario</div>
+            <div style="margin-top:6px"><span class="pill on">Healthy</span><span class="pill">Desaturation</span><span class="pill">Tachy</span><span class="pill">Low perfusion</span><span class="pill">Motion</span><span class="pill">Finger out</span><span class="pill">Warm-up</span><span class="pill">Manual</span></div>
+          </div>
+          <div class="card" style="display:flex;justify-content:space-around;text-align:center">
+            <div><div class="muted">SpO₂</div><div style="font-size:30px;font-weight:700;color:#7dd3fc">98</div></div>
+            <div><div class="muted">PR</div><div style="font-size:30px;font-weight:700;color:#fda4af">72</div></div>
+            <div><div class="muted">PAI</div><div style="font-size:30px;font-weight:700">3.5</div></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <div class="btn p" style="flex:1">Spot-check</div>
+            <div class="btn o" style="flex:1">❚❚ Pause</div>
+          </div>
+        </div>
+        <div class="nav"><span class="on"><i>◎</i>Control</span><span><i>≋</i>Manual</span><span><i>⚠</i>Faults</span><span><i>⌸</i>Log</span><span><i>⚙</i>Device</span></div>
+      </div>
+      <figcaption><b>S1 · Control</b>Advertising and link state, which characteristics the central subscribed to, scenario picker, values being sent.</figcaption>
+    </figure>
+
+    <!-- S2 Manual -->
+    <figure>
+      <div class="phone simapp">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><h3>Manual values</h3></div>
+        <div class="body">
+          <div class="card">
+            <div class="kv" style="border:0"><span>SpO₂</span><span>92 %</span></div>
+            <div class="slider"><b style="width:70%"></b><i style="left:70%"></i></div>
+            <div class="kv" style="border:0;margin-top:6px"><span>Pulse rate</span><span>110 bpm</span></div>
+            <div class="slider"><b style="width:45%"></b><i style="left:45%"></i></div>
+            <div class="kv" style="border:0;margin-top:6px"><span>Perfusion index</span><span>0.4 %</span></div>
+            <div class="slider"><b style="width:8%"></b><i style="left:8%"></i></div>
+            <div class="kv" style="border:0;margin-top:6px"><span>Noise σ</span><span>1.0</span></div>
+            <div class="slider"><b style="width:20%"></b><i style="left:20%"></i></div>
+          </div>
+          <div class="card">
+            <div class="muted" style="margin-bottom:4px">Measurement status</div>
+            <div class="check"><i></i>Measurement ongoing (5)</div>
+            <div class="check"><i></i>Early estimate (6)</div>
+            <div class="check"><i class="on"></i>Data for testing (11)</div>
+            <div class="check"><i></i>Measurement unavailable (13)</div>
+            <div class="check"><i class="on"></i>Questionable (14)</div>
+            <div class="muted" style="margin:6px 0 4px">Device &amp; sensor status</div>
+            <div class="check"><i class="on"></i>Low perfusion (5)</div>
+            <div class="check"><i></i>Sensor unconnected to user (11)</div>
+          </div>
+        </div>
+        <div class="nav"><span><i>◎</i>Control</span><span class="on"><i>≋</i>Manual</span><span><i>⚠</i>Faults</span><span><i>⌸</i>Log</span><span><i>⚙</i>Device</span></div>
+      </div>
+      <figcaption><b>S2 · Manual</b>Sliders and every status bit (bit numbers shown), for edge cases the scripted scenarios don't cover.</figcaption>
+    </figure>
+
+    <!-- S3 Faults -->
+    <figure>
+      <div class="phone simapp">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><h3>Fault injection</h3></div>
+        <div class="body">
+          <div class="card">
+            <div class="muted" style="margin-bottom:6px">One-shot</div>
+            <div class="btn o" style="margin-bottom:6px">Drop connection</div>
+            <div class="btn o" style="margin-bottom:6px">Send malformed packet</div>
+            <div class="btn o">Send out-of-range (SpO₂ 120%)</div>
+          </div>
+          <div class="card">
+            <div class="muted" style="margin-bottom:6px">Persistent</div>
+            <div class="kv"><span>Go silent (stop notifying)</span><span class="toggle"></span></div>
+            <div class="kv"><span>Delay indications 3 s</span><span class="toggle on"></span></div>
+            <div class="kv"><span>Require encryption</span><span class="toggle"></span></div>
+            <div class="kv"><span>Reject CCCD writes</span><span class="toggle"></span></div>
+            <div class="kv"><span>Device clock not set</span><span class="toggle on"></span></div>
+            <div class="kv"><span>Battery low (5%)</span><span class="toggle"></span></div>
+          </div>
+        </div>
+        <div class="nav"><span><i>◎</i>Control</span><span><i>≋</i>Manual</span><span class="on"><i>⚠</i>Faults</span><span><i>⌸</i>Log</span><span><i>⚙</i>Device</span></div>
+      </div>
+      <figcaption><b>S3 · Faults</b>One-shot and persistent failures for testing reconnection, timeouts and parser robustness.</figcaption>
+    </figure>
+
+    <!-- S4 Log -->
+    <figure>
+      <div class="phone simapp">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><h3>Packet log</h3><span class="ic" style="color:var(--sim-sub)">⇪</span></div>
+        <div class="body">
+          <div class="card log">
+            <div class="ev">09:41:02 CONNECT Pixel 8</div>
+            <div class="rx">09:41:02 READ 0x2A60 → 4B 00 60 E8 60 0C 00</div>
+            <div class="rx">09:41:03 CCCD 0x2A5F ← 01 00 (notify)</div>
+            <div class="rx">09:41:03 CCCD 0x2A5E ← 02 00 (indicate)</div>
+            <div class="tx">09:41:04 NOTIFY 0x2A5F 1C 62 00 48 00 00 08 00 00 00 23 F0<br><span style="color:var(--sim-sub)">SpO₂ 98 · PR 72 · PAI 3.5 · [testing]</span></div>
+            <div class="tx">09:41:05 NOTIFY 0x2A5F 1C 61 00 49 00 00 08 00 00 00 22 F0</div>
+            <div class="tx">09:41:06 IND 0x2A5E 01 61 00 50 00 EA 07 0C 15 09 29 06<br><span style="color:var(--sim-sub)">spot 97 · 80 · 2026-12-21 09:41:06</span></div>
+            <div class="rx">09:41:06 CONFIRM 0x2A5E</div>
+            <div class="ev">09:41:20 FAULT drop connection</div>
+          </div>
+        </div>
+        <div class="nav"><span><i>◎</i>Control</span><span><i>≋</i>Manual</span><span><i>⚠</i>Faults</span><span class="on"><i>⌸</i>Log</span><span><i>⚙</i>Device</span></div>
+      </div>
+      <figcaption><b>S4 · Packet log</b>Every GATT event as hex plus decoded text. Export and compare against the Health App's debug log.</figcaption>
+    </figure>
+
+    <!-- S5 Device config -->
+    <figure>
+      <div class="phone simapp">
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="bar"><h3>Device profile</h3></div>
+        <div class="body">
+          <div class="card">
+            <div class="kv"><span>Local name</span><span>SIM-PLX-01</span></div>
+            <div class="kv"><span>Manufacturer</span><span>KinPulse</span></div>
+            <div class="kv"><span>Model / Serial</span><span>PLX-SIM / SIM-0001</span></div>
+            <div class="kv"><span>Firmware</span><span>0.1.0</span></div>
+            <div class="kv"><span>Stream rate</span><span>1 Hz</span></div>
+          </div>
+          <div class="card">
+            <div class="muted" style="margin-bottom:4px">Advertised features (0x2A60)</div>
+            <div class="kv"><span>Measurement status</span><span class="toggle on"></span></div>
+            <div class="kv"><span>Device &amp; sensor status</span><span class="toggle on"></span></div>
+            <div class="kv"><span>Spot-check timestamp</span><span class="toggle on"></span></div>
+            <div class="kv"><span>Pulse amplitude index</span><span class="toggle on"></span></div>
+            <div class="kv"><span>SpO₂PR fast / slow</span><span class="toggle"></span></div>
+            <div class="kv"><span>Stored records (RACP)</span><span class="chip" style="background:#334155;color:var(--sim-sub)">Phase 1b</span></div>
+          </div>
+          <div class="muted" style="padding:0 2px">Profiles saved as presets, e.g. "Nonin-like", "Minimal".</div>
+        </div>
+        <div class="nav"><span><i>◎</i>Control</span><span><i>≋</i>Manual</span><span><i>⚠</i>Faults</span><span><i>⌸</i>Log</span><span class="on"><i>⚙</i>Device</span></div>
+      </div>
+      <figcaption><b>S5 · Device profile</b>Identity and optional-feature switches; changing them restarts the GATT server so the app sees a "different" device.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<div class="legend">
+  <b>Design notes</b>
+  <ul>
+    <li>Wording stays neutral and non-diagnostic (DESIGN §13). No red "danger" alerts in Phase 1.</li>
+    <li>SpO₂ is always sky blue and pulse always rose, on every screen and chart.</li>
+    <li>The SIMULATED badge comes from Measurement Status bit 11, which the simulator sets by default.</li>
+    <li>Mockups are layout and content guides, not pixel specs. The real UI uses Material 3 components via Compose Multiplatform.</li>
+  </ul>
+</div>
+</body>
+</html>

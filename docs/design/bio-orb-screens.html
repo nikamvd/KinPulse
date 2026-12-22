@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KinPulse Bio-Orb Screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f5;--ink:#18181b;--muted:#71717a;--line:#e4e4e7;--card:#fff;--frame:#18181b;
+  /* KinPulse Bio-Orb tokens (mirrors design-tokens.md) */
+  --kp-space:#03070c; --kp-deep:#0c1d2b; --kp-text:#e6f6f3; --kp-text-2:rgba(230,246,243,.62); --kp-hair:rgba(255,255,255,.08);
+  --kp-teal:#5eead4; --kp-teal-hi:#d1fff4; --kp-teal-mid:#0d9488; --kp-teal-low:#064e4b;
+  --kp-amber:#fcd34d; --kp-amber-mid:#d97706; --kp-heart:#fb7185; --kp-idle:#64748b; --kp-violet:#c4b5fd;
+  --kp-dawn:#f4f1ea; --kp-dawn-ink:#10302d;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#09090b;--ink:#f4f4f5;--muted:#a1a1aa;--line:#27272a;--card:#18181b;--frame:#3f3f46;}}
+:root[data-theme="dark"]{--bg:#09090b;--ink:#f4f4f5;--muted:#a1a1aa;--line:#27272a;--card:#18181b;--frame:#3f3f46;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.top{padding:36px 0 4px}
+header.top h1{margin:0 0 6px;font-size:28px;letter-spacing:-.01em}
+header.top p{margin:0;color:var(--muted);max-width:720px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.jump a{text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;font-size:13px}
+section{padding:34px 0 6px;border-top:1px solid var(--line);margin-top:26px}
+section>h2{margin:0 0 4px;font-size:20px}
+section>p{margin:0 0 18px;color:var(--muted);max-width:720px}
+.phones{display:flex;flex-wrap:wrap;gap:28px}
+figure{margin:0;width:300px;max-width:100%}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px}
+figcaption b{color:var(--ink)}
+
+/* ---------- phone + Bio-Orb system ---------- */
+.ph{width:300px;max-width:100%;height:620px;border:9px solid var(--frame);border-radius:42px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+  background:radial-gradient(120% 80% at 50% 28%,var(--kp-deep) 0%,var(--kp-space) 65%);color:var(--kp-text);font-family:"Sora",system-ui,sans-serif}
+.sb{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:11px;opacity:.6}
+.scr{flex:1;padding:4px 18px 0;overflow:hidden;position:relative}
+.c{text-align:center}
+.soft{color:var(--kp-text-2);font-size:12px}
+.h1{font-size:22px;font-weight:300;letter-spacing:-.01em}
+.h2{font-size:17px;font-weight:300}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px}
+.back{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--kp-hair);font-size:14px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:rgba(94,234,212,.14);color:#99f6e4;border:1px solid rgba(94,234,212,.3)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:5px 12px;border-radius:999px;background:rgba(94,234,212,.1);color:#99f6e4;border:1px solid rgba(94,234,212,.25)}
+.chip.amber{background:rgba(252,211,77,.1);color:var(--kp-amber);border-color:rgba(252,211,77,.3)}
+.chip.idle{background:rgba(148,163,184,.1);color:#cbd5e1;border-color:rgba(148,163,184,.3)}
+.chip.violet{background:rgba(196,181,253,.1);color:var(--kp-violet);border-color:rgba(196,181,253,.3)}
+.line{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--kp-hair);font-size:13px}
+.line:last-child{border-bottom:0}
+.panel{background:rgba(255,255,255,.035);border:1px solid var(--kp-hair);border-radius:20px;padding:4px 14px;margin-bottom:10px}
+.btn{display:block;text-align:center;padding:13px;border-radius:999px;border:1px solid rgba(94,234,212,.45);color:#ccfbf1;font-size:13px;background:rgba(94,234,212,.08)}
+.btn.solid{background:var(--kp-teal);color:#022c2a;border-color:var(--kp-teal);font-weight:600;box-shadow:0 0 24px rgba(94,234,212,.35)}
+.btn.ghost{border-color:var(--kp-hair);color:var(--kp-text-2);background:transparent}
+.dots{display:flex;justify-content:center;gap:26px;padding:12px 0 18px;flex:none}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25)}
+.dots i.on{background:var(--kp-teal);box-shadow:0 0 10px var(--kp-teal);width:22px;border-radius:999px}
+.tg{width:36px;height:21px;border-radius:999px;background:rgba(255,255,255,.15);position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#e2e8f0}
+.tg.on{background:var(--kp-teal)} .tg.on::after{left:17px;background:#022c2a}
+.heart{display:inline-block;color:var(--kp-heart);animation:beat var(--beat,.83s) ease-in-out infinite}
+
+/* orb */
+.ow{position:relative;width:var(--ow,210px);height:var(--ow,210px);margin:var(--om,16px auto 8px);display:grid;place-items:center}
+.orb{width:var(--os,150px);height:var(--os,150px);border-radius:50%;position:relative;z-index:2;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,var(--kp-teal-hi) 0%,var(--kp-teal) 18%,var(--kp-teal-mid) 55%,var(--kp-teal-low) 85%);
+  box-shadow:0 0 50px rgba(45,212,191,.55),0 0 120px rgba(45,212,191,.22),inset -10px -16px 30px rgba(0,0,0,.35);
+  animation:beat var(--beat,.83s) ease-in-out infinite}
+.orb .n{font-size:var(--nf,52px);font-weight:200;color:#022c2a;letter-spacing:-.04em;line-height:1}
+.orb .n small{font-size:16px;font-weight:400}
+.orb .u{font-size:10px;color:#064e4b;letter-spacing:.12em;margin-top:2px;text-align:center}
+.orb.weak{background:radial-gradient(circle at 35% 30%,#fff7d6 0%,var(--kp-amber) 20%,var(--kp-amber-mid) 60%,#5b3305 88%);
+  box-shadow:0 0 44px rgba(252,211,77,.45),0 0 100px rgba(252,211,77,.15),inset -10px -16px 30px rgba(0,0,0,.35);animation:flicker 1.6s steps(1) infinite}
+.orb.weak .n{color:#3b2203}
+.orb.idle{background:radial-gradient(circle at 35% 30%,#e2e8f0 0%,#94a3b8 22%,#475569 62%,#1e293b 90%);box-shadow:0 0 30px rgba(148,163,184,.2),inset -10px -16px 30px rgba(0,0,0,.35);animation:breathe 4s ease-in-out infinite}
+.orb.idle .n{color:#1e293b}
+.orb.hollow{background:transparent;box-shadow:none;border:1.5px dashed rgba(94,234,212,.55);animation:spin 6s linear infinite}
+.orb.hollow .n{color:var(--kp-text);animation:spin 6s linear infinite reverse}
+.rip{position:absolute;inset:var(--ri,30px);border-radius:50%;border:1px solid rgba(94,234,212,.5);animation:rip 2.5s ease-out infinite;z-index:1}
+.rip.r2{animation-delay:.83s}.rip.r3{animation-delay:1.66s}
+.orbit{position:absolute;inset:0;animation:spin 14s linear infinite;z-index:1}
+.orbit i{position:absolute;width:5px;height:5px;border-radius:50%;background:#99f6e4;box-shadow:0 0 8px var(--kp-teal)}
+.radar{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(94,234,212,.35),transparent 25%);animation:spin 2.4s linear infinite;z-index:1;
+  -webkit-mask:radial-gradient(circle,transparent 30%,#000 31%);mask:radial-gradient(circle,transparent 30%,#000 31%)}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(94,234,212,.18)}
+.blip{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--kp-teal);box-shadow:0 0 12px var(--kp-teal);z-index:2}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.05)}28%{transform:scale(.99)}40%{transform:scale(1.02)}}
+@keyframes rip{from{transform:scale(1);opacity:.8}to{transform:scale(1.55);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{transform:scale(.98);opacity:.8}50%{transform:scale(1.01);opacity:1}}
+@keyframes flicker{0%{opacity:1}40%{opacity:.82}55%{opacity:1}70%{opacity:.9}}
+.wave{overflow:hidden;display:block}
+.wave g.mv{animation:mv 2.6s linear infinite}
+@keyframes mv{to{transform:translateX(-260px)}}
+svg{display:block}
+
+/* step list */
+.steps .s{display:flex;gap:12px;align-items:center;padding:9px 0;font-size:13px}
+.sd{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;flex:none}
+.sd.done{background:var(--kp-teal);color:#022c2a}.sd.now{border:1.5px solid var(--kp-teal);box-shadow:0 0 10px rgba(94,234,212,.5)}.sd.todo{border:1.5px solid rgba(255,255,255,.2)}
+
+/* device type tiles */
+.types{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.type{border:1px solid var(--kp-hair);border-radius:20px;padding:14px 12px;background:rgba(255,255,255,.03)}
+.type.on{border-color:rgba(94,234,212,.5);background:rgba(94,234,212,.07);box-shadow:0 0 20px rgba(94,234,212,.12)}
+.type .mini{width:30px;height:30px;border-radius:50%;margin-bottom:10px;background:radial-gradient(circle at 35% 30%,#d1fff4,#5eead4 25%,#0d9488 70%);box-shadow:0 0 14px rgba(94,234,212,.5)}
+.type.off{opacity:.45}.type.off .mini{background:radial-gradient(circle at 35% 30%,#e2e8f0,#64748b 60%);box-shadow:none}
+
+/* Dawn (light) variant */
+.ph.dawn{background:radial-gradient(120% 80% at 50% 28%,#ffffff 0%,var(--kp-dawn) 70%);color:var(--kp-dawn-ink)}
+.ph.dawn .soft{color:rgba(16,48,45,.6)}
+.ph.dawn .panel{background:#fff;border-color:rgba(16,48,45,.1)}
+.ph.dawn .line{border-color:rgba(16,48,45,.08)}
+.ph.dawn .orb{box-shadow:0 18px 50px rgba(13,148,136,.35),inset -10px -16px 30px rgba(0,0,0,.2)}
+.ph.dawn .rip{border-color:rgba(13,148,136,.4)}
+.ph.dawn .chip{background:rgba(13,148,136,.1);color:#0f766e;border-color:rgba(13,148,136,.25)}
+.ph.dawn .chip.violet{background:rgba(124,58,237,.08);color:#6d28d9;border-color:rgba(124,58,237,.2)}
+.ph.dawn .dots i{background:rgba(16,48,45,.2)} .ph.dawn .dots i.on{background:#0d9488;box-shadow:none}
+.ph.dawn .av{background:rgba(13,148,136,.12);color:#0f766e;border-color:rgba(13,148,136,.25)}
+
+/* legend */
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:6px}
+.lg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.lg .ow{--ow:64px;--om:0;--os:44px;flex:none}
+.lg .orb{--nf:0px}
+.lg b{display:block;font-size:13px}
+.lg span{font-size:12px;color:var(--muted)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:13px;margin-top:14px}
+.note b{color:var(--ink)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+footer{padding:20px 0 48px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>KinPulse · Bio-Orb screen set</h1>
+  <p>Phase 1 (pulse oximetry) Health App screens in the chosen Bio-Orb direction. The orb beats at the real pulse rate. Its <b>colour shows signal and connection state, not whether a value is good or bad</b> (DESIGN.md §13), and every state also has text. Tokens and motion rules are in <code>design-tokens.md</code>.</p>
+  <nav class="jump"><a href="#onb">1 · Onboarding</a><a href="#pair">2 · Pairing</a><a href="#core">3 · Home &amp; Live</a><a href="#states">4 · Orb states</a><a href="#hist">5 · History</a><a href="#more">6 · Device &amp; settings</a></nav>
+</header>
+
+<!-- =============================================== 1 ONBOARDING -->
+<section id="onb">
+  <h2>1 · Onboarding</h2>
+  <p>Three short screens: welcome, who you're monitoring, and permissions explained in plain language before the system prompts appear.</p>
+  <div class="phones">
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr c" style="display:flex;flex-direction:column">
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+          <div class="ow" style="--ow:230px;--os:150px">
+            <div class="rip"></div><div class="rip r2"></div><div class="rip r3"></div>
+            <div class="orbit"><i style="left:50%;top:0"></i><i style="right:10px;top:62%;opacity:.6"></i><i style="left:18px;bottom:34px;opacity:.4"></i></div>
+            <div class="orb"></div>
+          </div>
+          <div style="font-size:30px;font-weight:300;letter-spacing:-.02em;margin-top:8px">KinPulse</div>
+          <div class="soft" style="font-size:14px;margin-top:4px">Keep a gentle pulse on the<br>people you care about.</div>
+        </div>
+        <div style="padding-bottom:26px"><span class="btn solid">Get started</span><div class="soft" style="margin-top:12px">I already have an account</div></div>
+      </div>
+    </div><figcaption><b>Welcome.</b> The orb introduces itself: beating, orbiting, no numbers yet.</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr" style="display:flex;flex-direction:column">
+        <div class="top-row"><span class="back">←</span><span class="soft">1 of 2</span></div>
+        <div class="h1" style="margin:14px 2px 4px">Who will you be monitoring?</div>
+        <div class="soft" style="margin:0 2px 16px">You can add more people later.</div>
+        <div class="type on" style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><div class="mini" style="margin:0"></div><div><div>Myself</div><div class="soft">Readings from my own devices</div></div></div>
+        <div class="type" style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><div class="av" style="width:30px;height:30px">AN</div><div><div>Someone I care for</div><div class="soft">e.g. a parent living with you</div></div></div>
+        <div class="panel" style="margin-top:8px;padding:10px 14px">
+          <div class="soft">Their name</div><div style="border-bottom:1.5px solid var(--kp-teal);padding:6px 0">Aai</div>
+        </div>
+        <div style="flex:1"></div>
+        <div style="padding-bottom:26px"><span class="btn solid">Continue</span></div>
+      </div>
+    </div><figcaption><b>Profile.</b> Supports the caregiver story behind the name: "kin".</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr" style="display:flex;flex-direction:column">
+        <div class="top-row"><span class="back">←</span><span class="soft">2 of 2</span></div>
+        <div class="h1" style="margin:14px 2px 16px">A few permissions</div>
+        <div class="panel">
+          <div class="line" style="align-items:flex-start;gap:12px"><span style="font-size:20px;color:var(--kp-teal)">ᛒ</span><div style="flex:1"><div>Bluetooth</div><div class="soft">To receive readings from your oximeter. We only connect to health devices you choose.</div></div></div>
+          <div class="line" style="align-items:flex-start;gap:12px"><span style="font-size:18px;color:var(--kp-teal)">◔</span><div style="flex:1"><div>Notifications</div><div class="soft">Reminders to take a reading and device battery alerts. Optional.</div></div></div>
+          <div class="line" style="align-items:flex-start;gap:12px"><span style="font-size:18px;color:var(--kp-teal)">⌂</span><div style="flex:1"><div>Stays on this phone</div><div class="soft">Readings are stored privately on your device in this version.</div></div></div>
+        </div>
+        <div style="flex:1"></div>
+        <div style="padding-bottom:26px"><span class="btn solid">Allow Bluetooth</span><div class="soft c" style="margin-top:12px">Not now</div></div>
+      </div>
+    </div><figcaption><b>Permissions primer.</b> Explains <i>why</i> before the OS dialog; privacy stated up front.</figcaption></figure>
+  </div>
+</section>
+
+<!-- =============================================== 2 PAIRING -->
+<section id="pair">
+  <h2>2 · Pairing a device</h2>
+  <p>Choose a type, scan with a radar version of the orb, then watch the orb "fill" as each connection step completes.</p>
+  <div class="phones">
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr">
+        <div class="top-row"><span class="back">←</span><span class="soft">Add a device</span><span style="width:30px"></span></div>
+        <div class="h1" style="margin:12px 2px 2px">What are you connecting?</div>
+        <div class="soft" style="margin:0 2px">For Aai</div>
+        <div class="types">
+          <div class="type on"><div class="mini"></div><div>Pulse oximeter</div><div class="soft">SpO₂ · pulse</div></div>
+          <div class="type off"><div class="mini"></div><div>Blood pressure</div><div class="soft">Coming soon</div></div>
+          <div class="type off"><div class="mini"></div><div>Weight scale</div><div class="soft">Coming soon</div></div>
+          <div class="type off"><div class="mini"></div><div>Glucose meter</div><div class="soft">Coming soon</div></div>
+        </div>
+        <div class="soft" style="margin:16px 2px">Works with oximeters that support the standard Bluetooth Pulse Oximeter profile.</div>
+        <span class="btn solid">Search nearby</span>
+      </div>
+    </div><figcaption><b>Device type.</b> Future types visible but disabled, signalling the roadmap.</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr">
+        <div class="top-row"><span class="back">←</span><span class="soft">Searching…</span><span style="width:30px"></span></div>
+        <div class="ow" style="--ow:220px;margin-top:14px">
+          <div class="ring" style="inset:0"></div><div class="ring" style="inset:35px"></div><div class="ring" style="inset:70px"></div>
+          <div class="radar"></div>
+          <div class="blip" style="left:150px;top:50px"></div>
+          <div class="blip" style="left:44px;top:150px;opacity:.5;width:7px;height:7px"></div>
+          <div class="orb" style="--os:70px;animation:breathe 3s ease-in-out infinite"></div>
+        </div>
+        <div class="soft c" style="margin-bottom:10px">Turn on the oximeter and keep it close.</div>
+        <div class="panel">
+          <div class="line"><div><div>SIM-PLX-01</div><div class="soft">KinPulse Simulator · very close</div></div><span class="chip">Connect</span></div>
+          <div class="line"><div><div>Nonin3230_502…</div><div class="soft">Nonin Medical · nearby</div></div><span class="chip">Connect</span></div>
+        </div>
+      </div>
+    </div><figcaption><b>Scanning.</b> Radar sweep; blips map to found devices, closest first.</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr">
+        <div class="top-row"><span class="back">✕</span><span class="soft">Connecting</span><span style="width:30px"></span></div>
+        <div class="ow" style="--ow:170px;margin-top:10px">
+          <svg viewBox="0 0 170 170" width="170" height="170" style="position:absolute;inset:0;z-index:3">
+            <circle cx="85" cy="85" r="78" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/>
+            <circle cx="85" cy="85" r="78" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round" stroke-dasharray="367.6 490" transform="rotate(-90 85 85)" style="filter:drop-shadow(0 0 6px #5eead4)"/>
+          </svg>
+          <div class="orb" style="--os:118px;opacity:.85;animation:breathe 2.4s ease-in-out infinite"></div>
+        </div>
+        <div class="c" style="margin:4px 0 10px"><div>SIM-PLX-01</div><div class="soft">KinPulse · SIM-0001 · FW 0.1.0</div></div>
+        <div class="panel steps" style="padding:4px 14px">
+          <div class="s"><span class="sd done">✓</span>Connected</div>
+          <div class="s"><span class="sd done">✓</span>Pulse oximeter found</div>
+          <div class="s"><span class="sd done">✓</span>Checked features</div>
+          <div class="s"><span class="sd now"></span>Subscribing to readings…</div>
+        </div>
+      </div>
+    </div><figcaption><b>Connecting.</b> The ring fills one quarter per step, matching DESIGN §6.3; a failed step is named.</figcaption></figure>
+  </div>
+</section>
+
+<!-- =============================================== 3 HOME & LIVE -->
+<section id="core">
+  <h2>3 · Home, Live and spot-check</h2>
+  <p>The orb is the reading. The profile switcher (top right) makes the caregiver flow one tap.</p>
+  <div class="phones">
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr c">
+        <div class="top-row"><span class="soft">Good morning</span><span class="av">A</span></div>
+        <div class="h2" style="text-align:left;margin-left:2px">Aai · signal steady</div>
+        <div class="ow">
+          <div class="rip"></div><div class="rip r2"></div><div class="rip r3"></div>
+          <div class="orbit"><i style="left:50%;top:0"></i><i style="right:6px;top:60%;opacity:.6"></i><i style="left:14px;bottom:28px;opacity:.4"></i></div>
+          <div class="orb"><div><div class="n">98<small>%</small></div><div class="u">SpO₂</div></div></div>
+        </div>
+        <div style="font-size:15px"><span class="heart">♥</span> 72 bpm</div>
+        <div class="soft" style="margin:4px 0 10px">SIM-PLX-01 · just now</div>
+        <span class="chip violet">✦ Simulated data</span>
+        <div class="panel" style="text-align:left;margin-top:14px">
+          <div class="line"><span class="soft" style="font-size:13px">7-day average</span><span>97.6%</span></div>
+          <div class="line"><span class="soft" style="font-size:13px">Last spot-check</span><span>97% · 7:12</span></div>
+        </div>
+      </div>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+    </div><figcaption><b>Home.</b> One neutral sentence about the <i>signal</i>, never a judgement of the value.</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr c">
+        <div class="top-row"><span class="chip"><span style="width:6px;height:6px;border-radius:50%;background:#5eead4;box-shadow:0 0 6px #5eead4"></span>Live</span><span class="soft">keep your hand still</span></div>
+        <div class="ow" style="--ow:240px;--os:170px;margin-top:18px">
+          <div class="rip"></div><div class="rip r2"></div><div class="rip r3"></div>
+          <div class="orb" style="--beat:.81s"><div><div class="n" style="font-size:60px">97<small>%</small></div><div class="u">SpO₂</div></div></div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:30px;margin:6px 0 12px">
+          <div><div style="font-size:26px;font-weight:200"><span class="heart" style="font-size:18px;--beat:.81s">♥</span> 74</div><div class="soft">bpm</div></div>
+          <div><div style="font-size:26px;font-weight:200">3.5</div><div class="soft">perfusion %</div></div>
+        </div>
+        <svg class="wave" viewBox="0 0 260 50" width="100%" height="44" style="opacity:.8"><g class="mv"><path class="pleth" data-h="44" data-top="4" fill="none" stroke="#5eead4" stroke-width="1.5"/></g></svg>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><span class="btn">● Record</span><span class="btn">Spot-check</span></div>
+      </div>
+      <div class="dots"><i></i><i class="on"></i><i></i><i></i></div>
+    </div><figcaption><b>Live.</b> Beat speed follows the live pulse (74 bpm → 0.81 s); ripples on every beat.</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr c">
+        <div class="top-row"><span class="back">✕</span><span class="soft">Recording</span><span style="width:30px"></span></div>
+        <div style="font-size:40px;font-weight:200;margin:16px 0 0;letter-spacing:-.02em">04:12</div>
+        <div class="soft">Session for Aai</div>
+        <div class="ow" style="--ow:190px;--os:130px;margin-top:10px">
+          <svg viewBox="0 0 190 190" width="190" height="190" style="position:absolute;inset:0;z-index:3">
+            <circle cx="95" cy="95" r="90" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="2"/>
+            <circle cx="95" cy="95" r="90" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-dasharray="395.8 565.5" transform="rotate(-90 95 95)"/>
+          </svg>
+          <div class="rip" style="--ri:30px"></div>
+          <div class="orb"><div><div class="n" style="font-size:46px">97<small>%</small></div><div class="u">♥ 73 BPM</div></div></div>
+        </div>
+        <div class="panel" style="text-align:left">
+          <div class="line"><span class="soft" style="font-size:13px">SpO₂ range so far</span><span>95–99%</span></div>
+          <div class="line"><span class="soft" style="font-size:13px">Pulse range so far</span><span>66–81</span></div>
+        </div>
+        <span class="btn solid">Stop &amp; save</span>
+      </div>
+    </div><figcaption><b>Recording session.</b> Thin rose ring tracks elapsed time; running ranges below.</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr c" style="display:flex;flex-direction:column">
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+          <div class="ow" style="--ow:170px;--os:110px">
+            <div class="rip"></div>
+            <div class="orb" style="animation:none"><div style="font-size:40px;color:#022c2a">✓</div></div>
+          </div>
+          <div class="h1">Spot-check saved</div>
+          <div style="font-size:42px;font-weight:200;margin:10px 0 0;letter-spacing:-.02em">97% <span style="font-size:22px">· 80 bpm</span></div>
+          <div class="soft" style="margin-top:4px">Today 07:12 · from device clock</div>
+          <div class="panel" style="text-align:left;margin-top:18px;padding:10px 14px">
+            <div class="soft">Add a note (optional)</div><div style="padding:6px 0;color:var(--kp-text-2)">After morning walk…</div>
+          </div>
+        </div>
+        <div style="padding-bottom:26px;display:grid;gap:10px"><span class="btn solid">Done</span><span class="btn ghost">View history</span></div>
+      </div>
+    </div><figcaption><b>Spot-check result.</b> Arrives by indication from the device; the orb settles and shows a check.</figcaption></figure>
+  </div>
+</section>
+
+<!-- =============================================== 4 STATES -->
+<section id="states">
+  <h2>4 · Orb states</h2>
+  <p>Orb colour and motion encode <b>signal and connection</b> only. Each state also carries a text label and a different motion, so colour is never the only cue.</p>
+  <div class="legend">
+    <div class="lg"><div class="ow"><div class="orb"></div></div><div><b>Steady</b><span>Teal, beats at pulse rate. Valid reading.</span></div></div>
+    <div class="lg"><div class="ow"><div class="orb" style="opacity:.75;animation:breathe 2.4s ease-in-out infinite"></div></div><div><b>Measuring</b><span>Dim teal, slow breathe. Warm-up or early estimate.</span></div></div>
+    <div class="lg"><div class="ow"><div class="orb weak"></div></div><div><b>Weak signal</b><span>Amber, uneven flicker. Low perfusion, motion, questionable.</span></div></div>
+    <div class="lg"><div class="ow"><div class="orb idle"></div></div><div><b>No finger / paused</b><span>Grey, slow breathe, no number.</span></div></div>
+    <div class="lg"><div class="ow"><div class="orb hollow" style="--os:40px"></div></div><div><b>Reconnecting</b><span>Hollow dashed ring rotating.</span></div></div>
+    <div class="lg"><div class="ow"><div class="orb idle" style="animation:none;opacity:.5"></div></div><div><b>Device error</b><span>Grey, static, with an explicit message.</span></div></div>
+  </div>
+  <div class="phones" style="margin-top:22px">
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr c">
+        <div class="top-row"><span class="chip amber">Weak signal</span><span class="soft">Live</span></div>
+        <div class="ow" style="--ow:230px;--os:160px;margin-top:20px"><div class="orb weak"><div><div class="n">94<small>%</small></div><div class="u" style="color:#5b3305">ESTIMATE</div></div></div></div>
+        <div class="h2">The signal is weak</div>
+        <div class="soft" style="margin:6px 8px 16px;font-size:13px">Warm your hand, rest it on a table and stay still for a few seconds.</div>
+        <div class="panel" style="text-align:left">
+          <div class="line"><span class="soft" style="font-size:13px">Perfusion</span><span>0.4% · low</span></div>
+          <div class="line"><span class="soft" style="font-size:13px">Movement</span><span>detected</span></div>
+        </div>
+      </div>
+      <div class="dots"><i></i><i class="on"></i><i></i><i></i></div>
+    </div><figcaption><b>Weak signal.</b> Value shown only as an estimate; readings saved here are tagged "questionable".</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr c">
+        <div class="top-row"><span class="chip idle">No finger detected</span><span class="soft">Live</span></div>
+        <div class="ow" style="--ow:230px;--os:160px;margin-top:20px"><div class="orb idle"><div class="n" style="font-size:40px">—</div></div></div>
+        <div class="h2">Place a finger in the oximeter</div>
+        <div class="soft" style="margin:6px 8px 18px;font-size:13px">Push the finger all the way in, nail facing up. The reading will start on its own.</div>
+        <svg viewBox="0 0 120 70" width="120" height="70" style="margin:0 auto;opacity:.8">
+          <rect x="44" y="18" width="56" height="34" rx="12" fill="none" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M0,36 L56,36" stroke="#5eead4" stroke-width="12" stroke-linecap="round"><animate attributeName="d" values="M0,36 L30,36;M0,36 L62,36;M0,36 L30,36" dur="2.4s" repeatCount="indefinite"/></path>
+        </svg>
+      </div>
+      <div class="dots"><i></i><i class="on"></i><i></i><i></i></div>
+    </div><figcaption><b>No finger.</b> Numbers are hidden so a stale value is never mistaken for a live one.</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr c">
+        <div class="top-row"><span class="chip idle">Reconnecting · 4s</span><span class="soft">Live</span></div>
+        <div class="ow" style="--ow:200px;--os:150px;margin-top:8px"><div class="orb hollow"><div class="n" style="font-size:22px;font-weight:300">SIM-PLX-01</div></div></div>
+        <div class="h2">Lost connection to the oximeter</div>
+        <div class="soft" style="margin:6px 8px 16px;font-size:13px">Make sure it's on and within a few metres. We'll keep trying.</div>
+        <div class="panel" style="text-align:left">
+          <div class="line"><span class="soft" style="font-size:13px">Last reading</span><span>97% · 74 · 12 s ago</span></div>
+          <div class="line"><span class="soft" style="font-size:13px">Attempt</span><span>3 of 8</span></div>
+        </div>
+        <span class="btn ghost">Stop trying</span>
+      </div>
+      <div class="dots"><i></i><i class="on"></i><i></i><i></i></div>
+    </div><figcaption><b>Reconnecting.</b> Backoff progress visible; last reading clearly labelled with its age.</figcaption></figure>
+  </div>
+</section>
+
+<!-- =============================================== 5 HISTORY -->
+<section id="hist">
+  <h2>5 · History</h2>
+  <p>A weekly "constellation" for the overview; a calm chart and plain numbers for detail.</p>
+  <div class="phones">
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr">
+        <div class="top-row"><span class="h1" style="font-size:20px">Aai's week</span><span class="soft">Dec 15–21 ›</span></div>
+        <div class="soft" style="margin:0 2px 6px">Each star is a reading. Higher stars, higher SpO₂.</div>
+        <svg class="constellation" viewBox="0 0 260 210" width="100%" height="200"></svg>
+        <div class="panel">
+          <div class="line"><span>Session · 12 min</span><span class="soft">Today 7:30</span></div>
+          <div class="line"><span>97% · 80 bpm</span><span class="soft">Today 7:12</span></div>
+          <div class="line"><span>93% · 88 bpm <span style="color:var(--kp-amber)">◌ weak signal</span></span><span class="soft">Sat</span></div>
+        </div>
+      </div>
+      <div class="dots"><i></i><i></i><i class="on"></i><i></i></div>
+    </div><figcaption><b>History.</b> Dashed amber ring marks questionable readings; simulated data hidden unless enabled.</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr">
+        <div class="top-row"><span class="back">←</span><span class="soft">Session</span><span class="chip violet">✦ Sim</span></div>
+        <div class="h1" style="margin:8px 2px 0">12 minutes</div>
+        <div class="soft" style="margin:0 2px 10px">Today 7:30–7:42 · 720 readings (702 steady)</div>
+        <div class="panel" style="padding:10px 8px">
+          <svg viewBox="0 0 250 130" width="100%" height="130">
+            <text x="4" y="10" font-size="9" fill="rgba(230,246,243,.5)" font-family="Sora">SpO₂</text>
+            <rect x="112" y="14" width="40" height="46" rx="6" fill="#fcd34d" opacity=".1"/>
+            <path d="M4,30 C30,28 50,26 80,27 S105,30 118,40 S140,50 150,38 S190,26 246,24" fill="none" stroke="#5eead4" stroke-width="2" style="filter:drop-shadow(0 0 4px #5eead4)"/>
+            <line x1="4" y1="74" x2="246" y2="74" stroke="rgba(255,255,255,.07)"/>
+            <text x="4" y="88" font-size="9" fill="rgba(230,246,243,.5)" font-family="Sora">Pulse</text>
+            <path d="M4,112 C30,106 50,110 80,104 S120,98 150,104 S200,110 246,106" fill="none" stroke="#fb7185" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="panel">
+          <div class="line"><span class="soft" style="font-size:13px">SpO₂ low · avg · high</span><span>95 · 97.4 · 99%</span></div>
+          <div class="line"><span class="soft" style="font-size:13px">Pulse low · avg · high</span><span>64 · 72 · 81</span></div>
+          <div class="line"><span class="soft" style="font-size:13px">Weak-signal time</span><span>48 s</span></div>
+        </div>
+        <span class="btn ghost">Share with clinician (PDF)</span>
+      </div>
+    </div><figcaption><b>Session detail.</b> Weak-signal stretch softly shaded; stats use steady readings only.</figcaption></figure>
+
+    <figure><div class="ph dawn">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr c">
+        <div class="top-row"><span class="soft">Good morning</span><span class="av">A</span></div>
+        <div class="h2" style="text-align:left;margin-left:2px">Aai · signal steady</div>
+        <div class="ow">
+          <div class="rip"></div><div class="rip r2"></div>
+          <div class="orb"><div><div class="n">98<small>%</small></div><div class="u">SpO₂</div></div></div>
+        </div>
+        <div style="font-size:15px"><span class="heart">♥</span> 72 bpm</div>
+        <div class="soft" style="margin:4px 0 10px">SIM-PLX-01 · just now</div>
+        <span class="chip violet">✦ Simulated data</span>
+        <div class="panel" style="text-align:left;margin-top:14px">
+          <div class="line"><span class="soft" style="font-size:13px">7-day average</span><span>97.6%</span></div>
+          <div class="line"><span class="soft" style="font-size:13px">Last spot-check</span><span>97% · 7:12</span></div>
+        </div>
+      </div>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+    </div><figcaption><b>"Dawn" light theme.</b> Same orb on warm white for daytime and outdoor use; follows system setting.</figcaption></figure>
+  </div>
+</section>
+
+<!-- =============================================== 6 DEVICE & SETTINGS -->
+<section id="more">
+  <h2>6 · Device and settings</h2>
+  <p>Utility screens stay quiet: panels and plain rows, with the orb only as a small identity mark.</p>
+  <div class="phones">
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr">
+        <div class="top-row"><span class="back">←</span><span class="soft">Device</span><span style="width:30px"></span></div>
+        <div style="display:flex;gap:14px;align-items:center;margin:12px 2px 14px">
+          <div class="ow" style="--ow:60px;--om:0;--os:44px"><div class="orb"></div></div>
+          <div><div class="h2">Aai's oximeter</div><div class="soft">Connected · 🔋 82%</div></div>
+        </div>
+        <div class="panel">
+          <div class="line"><span class="soft" style="font-size:13px">Manufacturer</span><span>KinPulse</span></div>
+          <div class="line"><span class="soft" style="font-size:13px">Model · serial</span><span>PLX-SIM · SIM-0001</span></div>
+          <div class="line"><span class="soft" style="font-size:13px">Firmware</span><span>0.1.0</span></div>
+        </div>
+        <div class="soft" style="margin:0 2px 6px">Supports</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"><span class="chip">Live</span><span class="chip">Spot-check</span><span class="chip">Perfusion</span><span class="chip">Status</span><span class="chip idle">Stored records</span></div>
+        <div class="panel"><div class="line"><span>Reconnect automatically</span><span class="tg on"></span></div></div>
+        <div class="c" style="color:var(--kp-heart);font-size:13px;margin-top:6px">Forget this device</div>
+      </div>
+      <div class="dots"><i></i><i></i><i></i><i class="on"></i></div>
+    </div><figcaption><b>Device detail.</b> Identity from Device Information; capabilities from PLX Features.</figcaption></figure>
+
+    <figure><div class="ph">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="scr">
+        <div class="h1" style="margin:10px 2px 14px;font-size:20px">Settings</div>
+        <div class="soft" style="margin:0 2px 6px">People</div>
+        <div class="panel">
+          <div class="line"><span style="display:flex;gap:10px;align-items:center"><span class="av">A</span>Aai</span><span class="soft">1 device ›</span></div>
+          <div class="line"><span style="display:flex;gap:10px;align-items:center"><span class="av">V</span>Me</span><span class="soft">No devices ›</span></div>
+        </div>
+        <div class="soft" style="margin:4px 2px 6px">App</div>
+        <div class="panel">
+          <div class="line"><span>Theme</span><span class="soft">Automatic ›</span></div>
+          <div class="line"><span>Reduce motion</span><span class="tg"></span></div>
+          <div class="line"><span>Daily reading reminder</span><span class="soft">8:00 ›</span></div>
+          <div class="line"><span>App lock</span><span class="tg on"></span></div>
+        </div>
+        <div class="soft" style="margin:4px 2px 6px">Data</div>
+        <div class="panel">
+          <div class="line"><span>Show simulated data</span><span class="tg"></span></div>
+          <div class="line"><span>Export (CSV)</span><span class="soft">›</span></div>
+        </div>
+      </div>
+      <div class="dots"><i></i><i></i><i></i><i class="on"></i></div>
+    </div><figcaption><b>Settings.</b> Profiles first; reduce-motion swaps the beating orb for a static glow.</figcaption></figure>
+  </div>
+  <div class="note"><b>Regulatory guardrail:</b> the orb never turns "red" or shows good/bad judgements on SpO₂ or pulse values. Value-based colouring or targets can only come later, configured by a clinician (Phase 3), after a regulatory review.</div>
+</section>
+
+<footer>KinPulse · Bio-Orb v1 · tokens in design-tokens.md · behaviour in DESIGN.md</footer>
+</div>
+
+<script>
+document.querySelectorAll('path.pleth').forEach(function(p){
+  var h=+p.dataset.h||80, top=+p.dataset.top||10, base=top+h, d='';
+  function y(f){return (base-f*h).toFixed(1)}
+  for(var i=0;i<8;i++){var x=i*65;
+    d+=(i?' L':'M')+x+','+y(0.05)+' C'+(x+10)+','+y(0.05)+' '+(x+13)+','+y(1)+' '+(x+21)+','+y(1)+
+      ' C'+(x+28)+','+y(1)+' '+(x+31)+','+y(0.48)+' '+(x+36)+','+y(0.45)+' C'+(x+40)+','+y(0.43)+' '+(x+42)+','+y(0.55)+' '+(x+46)+','+y(0.52)+
+      ' C'+(x+53)+','+y(0.46)+' '+(x+57)+','+y(0.05)+' '+(x+65)+','+y(0.05);}
+  p.setAttribute('d',d);
+});
+function rng(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}}
+document.querySelectorAll('svg.constellation').forEach(function(s){
+  var r=rng(3), days=['M','T','W','T','F','S','S'], out='';
+  days.forEach(function(d,i){
+    var x=22+i*36, n=2+Math.floor(r()*3), pts=[];
+    for(var k=0;k<n;k++){var v=94+r()*5; pts.push([x+(r()-.5)*18,170-(v-92)*20,v]);}
+    if(i===5) pts.push([x+6,150,93,true]);
+    pts.sort(function(a,b){return a[1]-b[1]});
+    for(var k=1;k<pts.length;k++) out+='<line x1="'+pts[k-1][0].toFixed(1)+'" y1="'+pts[k-1][1].toFixed(1)+'" x2="'+pts[k][0].toFixed(1)+'" y2="'+pts[k][1].toFixed(1)+'" stroke="rgba(94,234,212,.25)"/>';
+    pts.forEach(function(p){var b=(p[2]-92)/7, rad=1.6+b*2.2;
+      if(p[3]) out+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="none" stroke="#fcd34d" stroke-dasharray="2 2"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#fcd34d" opacity=".7"/>';
+      else out+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+rad.toFixed(1)+'" fill="#ccfbf1" opacity="'+(0.45+b*0.55).toFixed(2)+'" style="filter:drop-shadow(0 0 4px #5eead4)"/>';});
+    out+='<text x="'+x+'" y="205" text-anchor="middle" font-family="Sora" font-size="10" fill="rgba(230,246,243,.5)">'+d+'</text>';
+  });
+  s.innerHTML=out;
+});
+</script>
+</body>
+</html>

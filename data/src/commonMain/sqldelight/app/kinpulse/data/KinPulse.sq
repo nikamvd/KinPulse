@@ -1,0 +1,102 @@
+-- KinPulse local schema (DESIGN.md §8). Times are epoch millis.
+
+CREATE TABLE person (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  display_name TEXT NOT NULL,
+  is_self INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE device (
+  id TEXT PRIMARY KEY,
+  person_id INTEGER NOT NULL REFERENCES person(id),
+  type TEXT NOT NULL,
+  display_name TEXT NOT NULL,
+  manufacturer TEXT, model TEXT, serial TEXT, firmware TEXT,
+  capabilities TEXT NOT NULL,            -- comma-separated Capability names
+  paired_at INTEGER NOT NULL,
+  last_seen_at INTEGER,
+  battery_percent INTEGER
+);
+
+CREATE TABLE session (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  device_id TEXT NOT NULL REFERENCES device(id),
+  started_at INTEGER NOT NULL,
+  ended_at INTEGER,
+  spo2_min REAL, spo2_avg REAL, spo2_max REAL,
+  pr_min REAL, pr_avg REAL, pr_max REAL,
+  sample_count INTEGER NOT NULL DEFAULT 0,
+  valid_sample_count INTEGER NOT NULL DEFAULT 0,
+  note TEXT
+);
+
+CREATE TABLE reading (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  device_id TEXT NOT NULL REFERENCES device(id),
+  kind TEXT NOT NULL,                    -- SPOT_CHECK | STORED_SPOT_CHECK | SESSION_SUMMARY
+  measured_at INTEGER NOT NULL,
+  received_at INTEGER NOT NULL,
+  time_source TEXT NOT NULL,
+  quality TEXT NOT NULL,
+  spo2 REAL, pulse_rate REAL, perfusion_index REAL,
+  status_bits INTEGER NOT NULL DEFAULT 0,
+  sensor_bits INTEGER NOT NULL DEFAULT 0,
+  session_id INTEGER REFERENCES session(id),
+  raw_hex TEXT,
+  note TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'PENDING',
+  dedup_key TEXT NOT NULL UNIQUE
+);
+
+CREATE INDEX reading_device_time ON reading(device_id, measured_at);
+
+CREATE TABLE session_sample (
+  session_id INTEGER NOT NULL REFERENCES session(id),
+  t_offset_ms INTEGER NOT NULL,
+  spo2 REAL, pulse_rate REAL,
+  quality TEXT NOT NULL,
+  PRIMARY KEY (session_id, t_offset_ms)
+);
+
+CREATE TABLE connection_event (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  device_id TEXT,
+  at INTEGER NOT NULL,
+  state TEXT NOT NULL,
+  detail TEXT
+);
+
+-- ---------------------------------------------------------------- queries
+
+insertReading:
+INSERT OR IGNORE INTO reading(device_id, kind, measured_at, received_at, time_source, quality,
+  spo2, pulse_rate, perfusion_index, status_bits, sensor_bits, session_id, raw_hex, dedup_key)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+readingsBetween:
+SELECT * FROM reading
+WHERE device_id = :deviceId AND measured_at BETWEEN :fromMillis AND :toMillis
+  AND (:includeSimulated = 1 OR quality != 'SIMULATED')
+ORDER BY measured_at DESC;
+
+latestReading:
+SELECT * FROM reading WHERE device_id = ? ORDER BY measured_at DESC LIMIT 1;
+
+startSession:
+INSERT INTO session(device_id, started_at) VALUES (?, ?);
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+insertSample:
+INSERT OR REPLACE INTO session_sample(session_id, t_offset_ms, spo2, pulse_rate, quality) VALUES (?, ?, ?, ?, ?);
+
+finishSession:
+UPDATE session SET ended_at = :endedAt,
+  spo2_min = :spo2Min, spo2_avg = :spo2Avg, spo2_max = :spo2Max,
+  pr_min = :prMin, pr_avg = :prAvg, pr_max = :prMax,
+  sample_count = :sampleCount, valid_sample_count = :validCount
+WHERE id = :id;
+
+logConnectionEvent:
+INSERT INTO connection_event(device_id, at, state, detail) VALUES (?, ?, ?, ?);
