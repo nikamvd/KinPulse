@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
+import app.kinpulse.protocol.KinPulseAdvert
 import app.kinpulse.protocol.codec.BleDateTime
 import app.kinpulse.protocol.codec.toHex
 import app.kinpulse.protocol.plx.PlxCodec
@@ -16,6 +17,7 @@ import app.kinpulse.simulator.LogEntry
 import app.kinpulse.simulator.SimulatorState
 import app.kinpulse.simulator.gatt.Advertiser
 import app.kinpulse.simulator.gatt.PlxGattServer
+import app.kinpulse.simulator.identity.IdentityStore
 import app.kinpulse.simulator.scenario.Sample
 import app.kinpulse.simulator.scenario.ScenarioEngine
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +25,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
@@ -35,6 +42,8 @@ class SimulatorService : Service() {
     private lateinit var gatt: PlxGattServer
     private lateinit var advertiser: Advertiser
     private var last: Sample? = null
+    /** Bumped to advertise again after a disconnect, because some phones stop when a link opens. */
+    private val restarts = MutableStateFlow(0)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -42,11 +51,24 @@ class SimulatorService : Service() {
         startInForeground()
         if (SimulatorState.running.value) return START_STICKY
 
-        gatt = PlxGattServer(this, featuresValue = { PlxCodec.encodeFeatures(ScenarioEngine.features(SimulatorState.config.value)) })
+        if (SimulatorState.serial.value.isEmpty()) SimulatorState.serial.value = IdentityStore(this).loadOrCreate()
+        gatt = PlxGattServer(
+            this,
+            featuresValue = { PlxCodec.encodeFeatures(ScenarioEngine.features(SimulatorState.config.value)) },
+            serial = { SimulatorState.serial.value },
+            onDisconnected = { restarts.update { it + 1 } },
+        )
         gatt.open()
-        advertiser = Advertiser(this).also { it.start() }
+        advertiser = Advertiser(this)
         SimulatorState.running.value = true
 
+        scope.launch {
+            combine(SimulatorState.serial, SimulatorState.setupUntilMillis, restarts) { serial, until, n -> Triple(serial, until != null, n) }
+                .distinctUntilChanged()
+                .collect { (serial, setup, _) -> advertiser.start(KinPulseAdvert.labelOf(serial)?.let { KinPulseAdvert(it, setup) }) }
+        }
+        // A different serial is a different oximeter, so whoever was connected must let go.
+        scope.launch { SimulatorState.serial.drop(1).collect { gatt.dropAllConnections() } }
         scope.launch { streamLoop() }
         scope.launch { SimulatorState.scenario.collect { engine.switchTo(it, nowSec()) } }
         scope.launch { SimulatorState.commands.collect(::handle) }

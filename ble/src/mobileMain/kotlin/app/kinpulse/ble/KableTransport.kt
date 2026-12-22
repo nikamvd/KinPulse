@@ -3,12 +3,15 @@ package app.kinpulse.ble
 import com.juul.kable.Peripheral
 import com.juul.kable.Scanner
 import com.juul.kable.State
+import com.juul.kable.UnmetRequirementException
+import com.juul.kable.UnmetRequirementReason
 import com.juul.kable.WriteType
 import com.juul.kable.characteristicOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
@@ -23,7 +26,10 @@ import kotlin.uuid.Uuid
  * unresolved symbols here, check Kable's README for that version. Nothing else depends on Kable.
  */
 @OptIn(ExperimentalUuidApi::class)
-class KableTransport(private val scope: CoroutineScope) : BleTransport {
+class KableTransport(
+    private val scope: CoroutineScope,
+    private val companyId: Int,
+) : BleTransport {
 
     private val seen = mutableMapOf<String, com.juul.kable.Advertisement>()
 
@@ -40,8 +46,20 @@ class KableTransport(private val scope: CoroutineScope) : BleTransport {
                     name = ad.name,
                     rssi = ad.rssi,
                     serviceUuids = ad.uuids.map { BleUuid(it.toString().lowercase()) }.toSet(),
+                    // Kable reads the id as a signed 16-bit number on iOS, so 0xFFFF arrives as -1.
+                    manufacturerData = ad.manufacturerData(companyId) ?: ad.manufacturerData(companyId.toShort().toInt()),
                 )
             }
+            .catch { e -> throw e.asUnavailable() ?: e }
+
+    private fun Throwable.asUnavailable(): BleUnavailableException? = when {
+        this is UnmetRequirementException && reason == UnmetRequirementReason.BluetoothDisabled ->
+            BleUnavailableException(BleUnavailableException.Reason.TURNED_OFF, this)
+        // Kable reports a refused permission as a plain IllegalStateException on iOS.
+        message?.contains("authorized", ignoreCase = true) == true ->
+            BleUnavailableException(BleUnavailableException.Reason.NOT_ALLOWED, this)
+        else -> null
+    }
 
     override suspend fun connect(identifier: String): GattConnection {
         val advertisement = seen[identifier] ?: error("Device $identifier not seen in a scan yet")

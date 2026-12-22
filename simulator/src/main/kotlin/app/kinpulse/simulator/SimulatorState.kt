@@ -17,6 +17,11 @@ data class LogEntry(val atMillis: Long, val kind: Kind, val text: String) {
  * (A dev tool, so a singleton is fine; the Health App uses proper DI.)
  */
 object SimulatorState {
+    /** Serial number of the pretend oximeter; empty until MainActivity or the service loads it. */
+    val serial = MutableStateFlow("")
+    /** While set and in the future, the oximeter can be added in KinPulse. */
+    val setupUntilMillis = MutableStateFlow<Long?>(null)
+
     val running = MutableStateFlow(false)
     val advertising = MutableStateFlow(false)
     val paused = MutableStateFlow(false)
@@ -38,6 +43,8 @@ object SimulatorState {
         data object DropConnection : Command
         data object SendMalformed : Command
     }
+
+    const val SETUP_MODE_MS = 120_000L
 
     fun log(kind: LogEntry.Kind, text: String) =
         log.update { (it + LogEntry(System.currentTimeMillis(), kind, text)).takeLast(300) }

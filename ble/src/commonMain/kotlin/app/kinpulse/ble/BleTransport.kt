@@ -15,7 +15,14 @@ data class Advertisement(
     val name: String?,
     val rssi: Int,
     val serviceUuids: Set<BleUuid>,
+    /** Manufacturer data for the company id the transport was created with, without the id itself. */
+    val manufacturerData: ByteArray? = null,
 )
+
+/** Thrown by [BleTransport.scan] when the phone itself is the reason nothing can be found. */
+class BleUnavailableException(val reason: Reason, cause: Throwable? = null) : Exception(reason.name, cause) {
+    enum class Reason { TURNED_OFF, NOT_ALLOWED }
+}
 
 sealed interface LinkState {
     data object Connecting : LinkState
@@ -28,6 +35,7 @@ sealed interface LinkState {
  * and KableTransport (Android/iOS, see KableTransport.kt).
  */
 interface BleTransport {
+    /** Emits repeatedly while a device is in range. Fails with [BleUnavailableException] if Bluetooth can't be used. */
     fun scan(serviceFilter: Set<BleUuid>): Flow<Advertisement>
     suspend fun connect(identifier: String): GattConnection
 }

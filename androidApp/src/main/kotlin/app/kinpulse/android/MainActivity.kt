@@ -1,6 +1,7 @@
 package app.kinpulse.android
 
 import android.Manifest
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -10,8 +11,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import app.kinpulse.ble.KableTransport
+import app.kinpulse.devices.KeyValueStore
+import app.kinpulse.devices.SavedDeviceStore
 import app.kinpulse.devices.plx.KotlinxDeviceTimeConverter
 import app.kinpulse.devices.plx.PlxHandler
+import app.kinpulse.protocol.KinPulseAdvert
 import app.kinpulse.ui.AppController
 import app.kinpulse.ui.KinPulseApp
 
@@ -20,7 +24,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var controller: AppController
 
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
-        if (results.values.all { it }) controller.connectFirstDevice()
+        if (results.values.all { it }) controller.start()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +32,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         controller = AppController(
-            transport = KableTransport(lifecycleScope),
+            transport = KableTransport(lifecycleScope, KinPulseAdvert.COMPANY_ID),
             handler = PlxHandler(
                 timeConverter = KotlinxDeviceTimeConverter(),
                 clock = System::currentTimeMillis,
@@ -36,6 +40,7 @@ class MainActivity : ComponentActivity() {
             ),
             scope = lifecycleScope,
             clock = System::currentTimeMillis,
+            store = SavedDeviceStore(PreferencesStore(this)),
         )
 
         // Respect the system "remove animations" setting (design-tokens.md §4, reduce motion).
@@ -52,4 +57,10 @@ class MainActivity : ComponentActivity() {
         } else {
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
         }
+}
+
+private class PreferencesStore(context: Context) : KeyValueStore {
+    private val prefs = context.applicationContext.getSharedPreferences("kinpulse", Context.MODE_PRIVATE)
+    override fun get(key: String): String? = prefs.getString(key, null)
+    override fun put(key: String, value: String) = prefs.edit().putString(key, value).apply()
 }

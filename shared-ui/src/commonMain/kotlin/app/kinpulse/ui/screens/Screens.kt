@@ -38,12 +38,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.kinpulse.devices.SessionState
-import app.kinpulse.domain.Capability
 import app.kinpulse.domain.PulseOxReading
 import app.kinpulse.domain.Quality
 import app.kinpulse.domain.SignalState
 import app.kinpulse.ui.AppUiState
+import app.kinpulse.ui.BluetoothProblem
 import app.kinpulse.ui.RecordedSession
 import app.kinpulse.ui.SpotCheck
 import app.kinpulse.ui.components.BeatingHeartValue
@@ -69,15 +68,8 @@ import kotlinx.coroutines.delay
 
 // ------------------------------------------------------------------ shared helpers
 
-/** Friendly device name: Device Information model, else advertised name, else generic. Never the raw iOS UUID. */
-fun AppUiState.friendlyDeviceName(): String {
-    val info = profile?.info
-    val fromInfo = listOfNotNull(info?.manufacturer, info?.model).joinToString(" ").ifBlank { null }
-    val adv = deviceName?.takeIf { it.isNotBlank() && !it.looksLikeUuid() }
-    return fromInfo ?: adv ?: "Pulse oximeter"
-}
-
-private fun String.looksLikeUuid() = Regex("^[0-9a-fA-F-]{30,}$").matches(this)
+/** The name the user gave the oximeter. */
+fun AppUiState.friendlyDeviceName(): String = activeDevice?.name ?: "Pulse oximeter"
 
 private fun orbMode(ui: AppUiState): OrbMode = when {
     ui.recovering -> OrbMode.Disconnected
@@ -124,7 +116,7 @@ private fun qualityChip(q: Quality, simulatedOk: Boolean = true) {
 private fun heroOrb(maxHeight: Dp, fraction: Float, min: Dp, max: Dp): Dp = (maxHeight * fraction).coerceIn(min, max)
 
 @Composable
-fun HomeScreen(ui: AppUiState, onConnect: () -> Unit, onCancel: () -> Unit) {
+fun HomeScreen(ui: AppUiState, onAdd: () -> Unit) {
     val c = Kp.colors
     val r = ui.latest
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -142,9 +134,9 @@ fun HomeScreen(ui: AppUiState, onConnect: () -> Unit, onCancel: () -> Unit) {
             }
             val status = when {
                 ui.recovering -> "reconnecting…"
-                ui.scanning -> "searching…"
+                ui.devices.isEmpty() -> "no oximeter yet"
                 ui.progress != null -> "connecting…"
-                r == null -> if (ui.connected) "waiting for a reading" else "no device connected"
+                r == null -> if (ui.connected) "waiting for a reading" else "oximeter off"
                 else -> r.signal.label().lowercase()
             }
             Text("${ui.personName} · $status", style = Kp.type.title, color = c.text, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
@@ -178,16 +170,25 @@ fun HomeScreen(ui: AppUiState, onConnect: () -> Unit, onCancel: () -> Unit) {
                 Text(progress.title, style = Kp.type.title, color = c.text, textAlign = TextAlign.Center)
                 Text(progress.hint, style = Kp.type.body, color = c.text2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
                 Spacer(Modifier.weight(1f))
-                PillButton("Cancel", modifier = Modifier.fillMaxWidth(), onClick = onCancel)
             } else {
-                Text(
-                    ui.connectError ?: if (ui.connected) "Connected to ${ui.friendlyDeviceName()}.\nPlace a finger in the oximeter."
-                    else "Turn on your pulse oximeter and keep it close to your phone.",
-                    style = Kp.type.body, color = if (ui.connectError != null) c.amber else c.text2, textAlign = TextAlign.Center,
-                )
+                val (title, body) = when {
+                    ui.devices.isEmpty() -> "Add your oximeter" to "You only do this once. After that, KinPulse connects by itself whenever you use it."
+                    ui.bluetooth == BluetoothProblem.TURNED_OFF -> "Bluetooth is off" to "Turn it on so KinPulse can connect to your oximeter."
+                    ui.bluetooth == BluetoothProblem.NOT_ALLOWED -> "Bluetooth isn't allowed" to "Allow Bluetooth for KinPulse in your phone's Settings."
+                    ui.connected -> "Place a finger in the oximeter" to "The reading starts on its own."
+                    ui.devices.none { it.autoConnect } -> "Your oximeter is paused" to "To use it, turn on Connect automatically in Devices."
+                    else -> "Put on the oximeter to start" to "It connects by itself when it turns on."
+                }
+                Text(title, style = Kp.type.title, color = c.text, textAlign = TextAlign.Center)
+                Text(body, style = Kp.type.body, color = c.text2, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp, start = 12.dp, end = 12.dp))
                 Spacer(Modifier.weight(1f))
-                if (!ui.connected) {
-                    PillButton(if (ui.connectError != null) "Try again" else "Connect oximeter", solid = true, modifier = Modifier.fillMaxWidth(), onClick = onConnect)
+                if (ui.devices.isEmpty()) {
+                    PillButton("Add oximeter", solid = true, modifier = Modifier.fillMaxWidth(), onClick = onAdd)
+                } else ui.recent.lastOrNull { it.spo2Percent != null }?.let { last ->
+                    Panel {
+                        Row2("Last reading", "${last.spo2Percent.whole()}% · ${last.pulseRateBpm.whole()} bpm")
+                        Row2("Taken", ui.lastReceivedMillis?.dayTimeLabel() ?: "—", last = true)
+                    }
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -202,7 +203,6 @@ fun LiveScreen(ui: AppUiState, onRecord: () -> Unit, onSpotCheck: () -> Boolean)
     val c = Kp.colors
     val r = ui.latest
     val reconnecting = ui.recovering
-    val attempt = (ui.session as? SessionState.Reconnecting)?.attempt
     var hint by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(hint) { if (hint != null) { delay(2500); hint = null } }
 
@@ -214,10 +214,9 @@ fun LiveScreen(ui: AppUiState, onRecord: () -> Unit, onSpotCheck: () -> Boolean)
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 when {
-                    reconnecting -> Chip(if (attempt != null) "Reconnecting · attempt $attempt" else "Reconnecting…", c.idle)
-                    ui.scanning -> Chip("Searching…")
+                    reconnecting -> Chip("Reconnecting…", c.idle)
                     ui.progress != null -> Chip("Connecting…")
-                    !ui.connected -> Chip("Not connected", c.idle)
+                    !ui.connected -> Chip(if (ui.devices.isEmpty()) "No oximeter" else "Oximeter off", c.idle)
                     r?.signal == SignalState.WEAK -> Chip("Weak signal", c.amber)
                     r?.signal == SignalState.NO_FINGER -> Chip("No finger detected", c.idle)
                     r?.signal == SignalState.MEASURING -> Chip("Measuring…")
@@ -237,7 +236,8 @@ fun LiveScreen(ui: AppUiState, onRecord: () -> Unit, onSpotCheck: () -> Boolean)
 
             val (title, body) = when {
                 ui.progress != null && !reconnecting -> ui.progress!!.title to ui.progress!!.hint
-                r == null && !ui.connected -> "No oximeter connected" to "Connect it from the Home screen to see live readings."
+                r == null && !ui.connected -> if (ui.devices.isEmpty()) "No oximeter yet" to "Add yours from the Home screen to see live readings."
+                    else "Put on the oximeter to start" to "It connects by itself when it turns on."
                 reconnecting -> "Lost connection to the oximeter" to "Make sure it's on and within a few metres. We'll keep trying."
                 r?.signal == SignalState.NO_FINGER -> "Place a finger in the oximeter" to "Push the finger all the way in, nail facing up. The reading starts on its own."
                 r?.signal == SignalState.WEAK -> "The signal is weak" to "Warm your hand, rest it on a table and stay still for a few seconds."
@@ -287,7 +287,7 @@ fun LiveScreen(ui: AppUiState, onRecord: () -> Unit, onSpotCheck: () -> Boolean)
             hint?.let { Text(it, style = Kp.type.label, color = c.amber, modifier = Modifier.padding(bottom = 10.dp)) }
             Row(Modifier.fillMaxWidth()) {
                 PillButton("● Record", modifier = Modifier.weight(1f)) {
-                    if (ui.connected && r != null) onRecord() else hint = "Connect the oximeter to record"
+                    if (ui.connected && r != null) onRecord() else hint = "Put on the oximeter to record"
                 }
                 Spacer(Modifier.width(12.dp))
                 PillButton("Spot-check", modifier = Modifier.weight(1f)) {
@@ -569,73 +569,5 @@ private fun Constellation(ui: AppUiState, height: Dp) {
             drawCircle(c.heart.copy(alpha = 0.25f), radius = 9.dp.toPx(), center = center)
             drawCircle(c.heart, radius = 3.5f.dp.toPx(), center = center)
         }
-    }
-}
-
-// ------------------------------------------------------------------ Devices
-
-@Composable
-fun DevicesScreen(ui: AppUiState, onConnect: () -> Unit, onDisconnect: () -> Unit) {
-    val c = Kp.colors
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(16.dp))
-        Text("Devices", style = Kp.type.title, color = c.text)
-        Spacer(Modifier.height(24.dp))
-
-        if (ui.deviceId == null && !ui.connected) {
-            Panel {
-                Text(
-                    ui.progress?.let { "${it.title}…" } ?: ui.connectError ?: "No device yet. Turn on your pulse oximeter and connect it.",
-                    style = Kp.type.body, color = if (ui.progress == null && ui.connectError != null) c.amber else c.text2, modifier = Modifier.padding(vertical = 14.dp))
-            }
-            Spacer(Modifier.weight(1f))
-            if (ui.progress != null) PillButton("Cancel", modifier = Modifier.fillMaxWidth(), onClick = onDisconnect)
-            else PillButton("Connect oximeter", solid = true, modifier = Modifier.fillMaxWidth(), onClick = onConnect)
-            Spacer(Modifier.height(20.dp))
-            return@Column
-        }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BioOrb(mode = orbMode(ui), pulseBpm = ui.latest?.pulseRateBpm, orbSize = 56.dp, accessibilityLabel = "Device status")
-            Column(Modifier.padding(start = 10.dp)) {
-                Text(ui.friendlyDeviceName(), style = Kp.type.title, color = c.text)
-                val state = if (ui.scanning) "Searching…" else when (val s = ui.session) {
-                    is SessionState.Streaming -> "Connected"
-                    is SessionState.Reconnecting -> "Reconnecting (attempt ${s.attempt})"
-                    is SessionState.Connecting, is SessionState.Discovering, is SessionState.Configuring -> "Connecting…"
-                    is SessionState.Failed -> "Couldn't connect"
-                    is SessionState.Unsupported -> "Not a supported oximeter"
-                    SessionState.Idle -> "Disconnected"
-                }
-                Text(state + (ui.profile?.batteryPercent?.let { " · Battery $it%" } ?: ""), style = Kp.type.body, color = c.text2, modifier = Modifier.padding(top = 2.dp))
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-        val info = ui.profile?.info
-        Panel {
-            Row2("Manufacturer", info?.manufacturer ?: "—")
-            Row2("Model", info?.model ?: "—")
-            Row2("Serial", info?.serial ?: "—")
-            Row2("Firmware", info?.firmware ?: "—")
-            Row2("Last reading", ui.lastReceivedMillis?.timeLabel() ?: "—", last = true)
-        }
-        Spacer(Modifier.height(24.dp))
-        SectionLabel("Supports")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            val caps = ui.profile?.capabilities.orEmpty()
-            listOf(Capability.CONTINUOUS to "Live", Capability.SPOT_CHECK to "Spot-check", Capability.PERFUSION_INDEX to "Perfusion", Capability.STORED_RECORDS to "Stored")
-                .forEach { (cap, label) -> Chip(label, if (cap in caps) c.teal else c.idle) }
-        }
-
-        // ---- action zone, anchored above the page dots
-        Spacer(Modifier.weight(1f))
-        if (ui.progress != null) {
-            PillButton("Cancel", modifier = Modifier.fillMaxWidth(), onClick = onDisconnect)
-        } else if (!ui.connected) {
-            PillButton("Reconnect", solid = true, modifier = Modifier.fillMaxWidth(), onClick = onConnect)
-        } else {
-            PillButton("Disconnect", modifier = Modifier.fillMaxWidth(), onClick = onDisconnect)
-        }
-        Spacer(Modifier.height(20.dp))
     }
 }

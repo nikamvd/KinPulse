@@ -54,6 +54,9 @@ The wave on the Live screen is an animation timed to the pulse rate, not a recor
 
 **Faults:** drop the connection, send a malformed packet, unset the device clock, report fast and slow averages.
 
+**Device label:** each simulator makes up its own serial number, like the sticker on a real oximeter. **Setup mode** makes
+it appear in KinPulse's Add list, and **New oximeter** turns it into a different device.
+
 ## How it's built
 
 ```mermaid
@@ -104,13 +107,14 @@ Allow Bluetooth and tap **Start simulator**.
 
 **3. Connect**
 
-Tap **Connect oximeter** in KinPulse. The orb should start beating with a "Simulated data" badge. Now change the scenario
-on the simulator, or use **Drop connection** to watch it recover.
+Tap **Setup mode** on the simulator, then **Add oximeter** in KinPulse, and pick the one whose last 4 digits match. The
+orb should start beating with a "Simulated data" badge. You only do this once: from then on KinPulse connects by itself.
+Now change the scenario on the simulator, or use **Drop connection** to watch it recover.
 
 **Run the tests**
 
 ```sh
-./gradlew :protocol:jvmTest :devices:jvmTest :simulator:testDebugUnitTest
+./gradlew :protocol:jvmTest :devices:jvmTest :shared-ui:testDebugUnitTest :simulator:testDebugUnitTest
 ```
 
 ## Status

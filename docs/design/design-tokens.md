@@ -24,8 +24,9 @@ Source of truth for the Bio-Orb UI. Screens: `bio-orb-screens.html`. Code: `shar
 | `panel` | `#FFFFFF` @ 3.5% | Panel fill |
 | `teal` | `#5EEAD4` | Primary accent, steady orb |
 | `tealHi` | `#D1FFF4` | Orb highlight |
-| `tealMid` | `#0D9488` | Orb body |
-| `tealLow` | `#064E4B` | Orb shadow side |
+| `orbLight` / `orbMid` / `orbLow` | `#8FF5E4` / `#4FD9C6` / `#149C90` | Teal orb body, light to shadow (kept light so numerals are readable) |
+| `tealMid` | `#0D9488` | Dark accent |
+| `tealLow` | `#064E4B` | Labels on the orb |
 | `onTeal` | `#022C2A` | Text on orb / teal buttons |
 | `amber` | `#FCD34D` | Weak signal (state, not value) |
 | `amberMid` | `#D97706` | Weak orb body |
@@ -49,7 +50,7 @@ Theme follows the system setting; user can override in Settings.
 
 | Property | Value |
 |---|---|
-| Gradient | radial at (35%, 30%): `tealHi` 0% → `teal` 18% → `tealMid` 55% → `tealLow` 85% |
+| Gradient | radial at (35%, 30%): `tealHi` 0% → `orbLight` 18% → `orbMid` 55% → `orbLow` 85% |
 | Glow | outer 50 dp `teal` @ 55%, 120 dp @ 22%; inner shadow bottom-right black @ 35% |
 | Sizes | Home 150 dp · Live 170 dp · Session 130 dp · Device badge 44 dp |
 | Numeral | Sora 200 (ExtraLight), 52–60 sp, colour `onTeal`, unit 16 sp |

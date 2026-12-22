@@ -27,6 +27,10 @@ data class KpColors(
     val tealHi: Color = Color(0xFFD1FFF4),
     val tealMid: Color = Color(0xFF0D9488),
     val tealLow: Color = Color(0xFF064E4B),
+    // The teal sphere is lighter than the accent colours, so the dark numerals stay readable on it.
+    val orbLight: Color = Color(0xFF8FF5E4),
+    val orbMid: Color = Color(0xFF4FD9C6),
+    val orbLow: Color = Color(0xFF149C90),
     val onTeal: Color = Color(0xFF022C2A),
     val amber: Color = Color(0xFFFCD34D),
     val amberHi: Color = Color(0xFFFFF7D6),

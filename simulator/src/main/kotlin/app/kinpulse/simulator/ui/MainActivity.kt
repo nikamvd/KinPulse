@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,13 +27,17 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.kinpulse.protocol.KinPulseAdvert
 import app.kinpulse.protocol.plx.DeviceSensorStatus
 import app.kinpulse.protocol.plx.MeasurementStatus
 import app.kinpulse.simulator.LogEntry
 import app.kinpulse.simulator.SimulatorState
 import app.kinpulse.simulator.SimulatorState.Command
+import app.kinpulse.simulator.identity.IdentityStore
+import app.kinpulse.simulator.identity.SerialNumbers
 import app.kinpulse.simulator.scenario.Scenario
 import app.kinpulse.simulator.service.SimulatorService
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 
 // Dark amber "instrument" theme — deliberately unlike the Health App (wireframes-v1.html S1–S5).
@@ -47,6 +53,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val identity = IdentityStore(this)
+        if (SimulatorState.serial.value.isEmpty()) SimulatorState.serial.value = identity.loadOrCreate()
         permissions.launch(buildList {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) { add(Manifest.permission.BLUETOOTH_ADVERTISE); add(Manifest.permission.BLUETOOTH_CONNECT) }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
@@ -57,6 +65,7 @@ class MainActivity : ComponentActivity() {
                 SimulatorScreen(
                     onStart = { startForegroundService(Intent(this, SimulatorService::class.java)) },
                     onStop = { stopService(Intent(this, SimulatorService::class.java)) },
+                    onSerial = { identity.save(it); SimulatorState.setupUntilMillis.value = null; SimulatorState.serial.value = it },
                 )
             }
         }
@@ -65,7 +74,7 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SimulatorScreen(onStart: () -> Unit, onStop: () -> Unit) {
+private fun SimulatorScreen(onStart: () -> Unit, onStop: () -> Unit, onSerial: (String) -> Unit) {
     val running by SimulatorState.running.collectAsState()
     val advertising by SimulatorState.advertising.collectAsState()
     val paused by SimulatorState.paused.collectAsState()
@@ -90,7 +99,8 @@ private fun SimulatorScreen(onStart: () -> Unit, onStop: () -> Unit) {
         Spacer(Modifier.height(12.dp))
 
         when (tab) {
-            0 -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            0 -> Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LabelCard(running = running, onSerial = onSerial)
                 Panel {
                     Kv("Service", "Pulse Oximeter 0x1822")
                     Kv("Central", centrals.firstOrNull() ?: "—")
@@ -132,6 +142,69 @@ private fun SimulatorScreen(onStart: () -> Unit, onStop: () -> Unit) {
             else -> LogTab()
         }
     }
+}
+
+/** Stands in for the sticker on the back of a real oximeter, plus its setup button. */
+@Composable
+private fun LabelCard(running: Boolean, onSerial: (String) -> Unit) {
+    val serial by SimulatorState.serial.collectAsState()
+    val until by SimulatorState.setupUntilMillis.collectAsState()
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var editing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(until) {
+        val end = until ?: return@LaunchedEffect
+        while (true) {
+            now = System.currentTimeMillis()
+            if (now >= end) { SimulatorState.setupUntilMillis.value = null; break }
+            delay(500)
+        }
+    }
+
+    Panel {
+        Text("Device label", color = Sub, fontSize = 12.sp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(KinPulseAdvert.labelOf(serial) ?: "—", color = Amber, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            TextButton(onClick = { editing = true }) { Text(serial, color = Ink, fontFamily = FontFamily.Monospace, fontSize = 13.sp) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val left = until?.let { ((it - now).coerceAtLeast(0) + 999) / 1000 }
+            Button(
+                onClick = {
+                    SimulatorState.setupUntilMillis.value =
+                        if (left == null) System.currentTimeMillis() + SimulatorState.SETUP_MODE_MS else null
+                },
+                enabled = running,
+                modifier = Modifier.weight(1f),
+            ) { Text(if (left == null) "Setup mode" else "Setup · ${left / 60}:${(left % 60).toString().padStart(2, '0')}") }
+            OutlinedButton(onClick = { onSerial(SerialNumbers.create(previous = serial)) }, modifier = Modifier.weight(1f)) { Text("New oximeter") }
+        }
+        Text(
+            if (until != null) "Ready to add. In KinPulse, choose the oximeter that ends in ${KinPulseAdvert.labelOf(serial)}."
+            else "Setup mode makes it appear in KinPulse's Add list. Tap the serial number to change it.",
+            color = Sub, fontSize = 12.sp,
+        )
+    }
+
+    if (editing) SerialDialog(serial, onDismiss = { editing = false }) { onSerial(it); editing = false }
+}
+
+@Composable
+private fun SerialDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var typed by remember { mutableStateOf(current) }
+    val cleaned = SerialNumbers.clean(typed)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Serial number") },
+        text = {
+            OutlinedTextField(
+                value = typed, onValueChange = { typed = it }, singleLine = true, isError = cleaned == null,
+                supportingText = { Text("Letters, digits and dashes, ending in 4 digits.") },
+            )
+        },
+        confirmButton = { TextButton(onClick = { cleaned?.let(onSave) }, enabled = cleaned != null) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable

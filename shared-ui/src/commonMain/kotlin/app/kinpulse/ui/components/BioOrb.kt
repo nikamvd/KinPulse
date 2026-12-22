@@ -179,7 +179,7 @@ fun ConnectRing(fraction: Float?, diameter: Dp, modifier: Modifier = Modifier) {
 private data class OrbStops(val hi: Color, val light: Color, val mid: Color, val low: Color, val glow: Color)
 
 private fun orbStops(c: KpColors, s: SignalState): OrbStops = when (s) {
-    SignalState.STEADY, SignalState.MEASURING -> OrbStops(c.tealHi, c.teal, c.tealMid, c.tealLow, c.teal)
+    SignalState.STEADY, SignalState.MEASURING -> OrbStops(c.tealHi, c.orbLight, c.orbMid, c.orbLow, c.teal)
     SignalState.WEAK -> OrbStops(c.amberHi, c.amber, c.amberMid, c.amberLow, c.amber)
     SignalState.NO_FINGER, SignalState.DEVICE_ERROR -> OrbStops(c.idleHi, c.idle, c.idleMid, c.idleLow, c.idle.copy(alpha = 0.4f))
 }

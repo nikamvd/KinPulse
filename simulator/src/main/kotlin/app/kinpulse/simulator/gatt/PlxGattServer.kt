@@ -33,12 +33,13 @@ private fun uuid(short: Int): UUID = UUID.fromString(GattUuids.toUuidString(shor
 class PlxGattServer(
     private val context: Context,
     private val featuresValue: () -> ByteArray,
+    private val serial: () -> String,
     private val identity: Identity = Identity(),
+    private val onDisconnected: () -> Unit = {},
 ) {
     data class Identity(
         val manufacturer: String = "KinPulse",
         val model: String = "PLX-SIM",
-        val serial: String = "SIM-0001",
         val firmware: String = "0.1.0",
         var batteryPercent: Int = 82,
     )
@@ -136,7 +137,7 @@ class PlxGattServer(
         uuid(GattUuids.PLX_FEATURES) -> featuresValue()
         uuid(GattUuids.MANUFACTURER_NAME) -> identity.manufacturer.encodeToByteArray()
         uuid(GattUuids.MODEL_NUMBER) -> identity.model.encodeToByteArray()
-        uuid(GattUuids.SERIAL_NUMBER) -> identity.serial.encodeToByteArray()
+        uuid(GattUuids.SERIAL_NUMBER) -> serial().encodeToByteArray()
         uuid(GattUuids.FIRMWARE_REVISION) -> identity.firmware.encodeToByteArray()
         uuid(GattUuids.BATTERY_LEVEL) -> byteArrayOf(identity.batteryPercent.toByte())
         else -> null
@@ -162,6 +163,7 @@ class PlxGattServer(
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 connected -= device; subscribed.remove(device.address)
                 SimulatorState.log(LogEntry.Kind.EVENT, "DISCONNECT ${device.address} (status $status)")
+                onDisconnected()
             }
             publishState()
         }

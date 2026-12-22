@@ -648,7 +648,20 @@ Chosen from four explored directions (`design/ui-directions.html`). Full screen 
 - Night (dark) default plus a "Dawn" light theme; reduce-motion replaces the beat with a static glow.
 - Signal-state mapping is implemented in `devices/…/PlxQualityRules.signalState()` and rendered by `shared-ui/…/BioOrb.kt`.
 
-## 19. Implementation status
+## 19. Adding, connecting and removing devices (2026-12-22)
+
+Four separate actions: **Add** (once, by the user), **Connect** (every use, automatic), **Disconnect** (the device turns off, or auto-connect is paused) and **Remove**.
+
+- **Broadcast before connecting:** manufacturer data `'K' 'P' · version 1 · flags (bit 0 = setup mode) · 4 ASCII digits` (`protocol/KinPulseAdvert.kt`). Company id `0xFFFF` is for testing only; a product needs its own from the Bluetooth SIG.
+- **Identity is the full serial number** (0x2A25), checked after every connection. The four digits only help people choose and help the scan find a saved device. On iOS the Bluetooth identifier differs per phone, so it is never used as the permanent key when a serial exists.
+- **Adding always goes through a list,** even with one device in range. KinPulse devices appear only in setup mode; other makes with service 0x1822 always appear.
+- **Everyday use:** `AppController.watch()` scans in 10 s windows and joins any saved device. After a drop it shows "reconnecting" for 15 s, then a calm "off", and keeps looking.
+- **Remove** works without the device nearby. Readings stay unless the user also deletes them.
+- **Storage:** the device list is in NSUserDefaults / SharedPreferences and holds no readings. Readings are still in memory only (M4).
+- **Setup mode is not a security control.** It only decides what KinPulse lists. Encrypted pairing is still to do.
+- **Decided, not built yet:** several people; a shared oximeter asks who is wearing it every time; two oximeters can stream at once.
+
+## 20. Implementation status
 
 | Area | State |
 |---|---|
