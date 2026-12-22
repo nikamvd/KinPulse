@@ -43,7 +43,7 @@ There is no Connect button anywhere.
 - The name field from screen 06 is on screen 07 for now. Move it back with screen 06.
 - Step list on 05: the mockup says "Secure link created". The app has no encrypted pairing yet, so the code must not claim it. It says "Oximeter checked" instead.
 - Screen 05 has no Continue button; it moves on by itself.
-- Screen 03 has no "I don't see mine" button; screen 04 appears by itself if nothing is found. **Still worth adding** for when only someone else's oximeter is listed.
+- Until something is found, screen 03 says "Looking for your oximeter" and shows a larger radar, so the space for the list isn't empty. "I don't see mine" goes to screen 04, which also appears by itself if nothing is found.
 
 ## 2. Every day
 

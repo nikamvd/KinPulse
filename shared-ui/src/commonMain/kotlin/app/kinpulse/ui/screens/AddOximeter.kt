@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -51,6 +52,7 @@ import app.kinpulse.ui.components.MiniOrb
 import app.kinpulse.ui.components.OrbMode
 import app.kinpulse.ui.components.Panel
 import app.kinpulse.ui.components.PillButton
+import app.kinpulse.ui.components.Radar
 import app.kinpulse.ui.components.Row2
 import app.kinpulse.ui.components.whole
 import app.kinpulse.ui.theme.Kp
@@ -61,6 +63,7 @@ fun AddOximeterScreen(
     state: AddState,
     batteryPercent: Int?,
     onSearch: () -> Unit,
+    onNotListed: () -> Unit,
     onChoose: (FoundDevice) -> Unit,
     onFinish: (String) -> Unit,
     onClose: () -> Unit,
@@ -68,7 +71,7 @@ fun AddOximeterScreen(
     Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 20.dp)) {
         when (state) {
             AddState.GetReady -> GetReady(onSearch, onClose)
-            is AddState.Searching -> Searching(state.found, onChoose, onClose)
+            is AddState.Searching -> Searching(state.found, onChoose, onNotListed, onClose)
             AddState.NotFound -> NotFound(onSearch, onClose)
             is AddState.Connecting -> Connecting(state, onClose)
             is AddState.Ready -> Ready(state, batteryPercent, onFinish)
@@ -108,7 +111,7 @@ private fun ColumnScope.GetReady(onSearch: () -> Unit, onClose: () -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.Searching(found: List<FoundDevice>, onChoose: (FoundDevice) -> Unit, onClose: () -> Unit) {
+private fun ColumnScope.Searching(found: List<FoundDevice>, onChoose: (FoundDevice) -> Unit, onNotListed: () -> Unit, onClose: () -> Unit) {
     val c = Kp.colors
     FlowBar("✕", "Close", "Step 2 of 3", onClose)
     Spacer(Modifier.height(24.dp))
@@ -117,29 +120,43 @@ private fun ColumnScope.Searching(found: List<FoundDevice>, onChoose: (FoundDevi
         if (found.isEmpty()) "Keep it close to your phone." else "Match the last 4 digits to the label on the oximeter.",
     )
     Spacer(Modifier.height(24.dp))
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        BioOrb(OrbMode.Signal(SignalState.MEASURING), pulseBpm = null, orbSize = 100.dp, accessibilityLabel = "Searching")
-        ConnectRing(null, 136.dp)
-    }
-    Spacer(Modifier.height(24.dp))
-    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-        if (found.isNotEmpty()) Panel {
-            found.forEachIndexed { i, d ->
-                ListRow(
-                    title = d.label?.let { "Ends in $it" } ?: d.name?.takeIf { it.isNotBlank() } ?: "Pulse oximeter",
-                    subtitle = "${if (d.label != null) "KinPulse Oximeter" else "Other oximeter"} · ${d.distance()}",
-                    last = i == found.lastIndex,
-                    onClick = { onChoose(d) },
-                    lead = { MiniOrb(on = true, size = 36.dp) },
-                    trail = { Chevron() },
-                )
-            }
+    if (found.isEmpty()) {
+        // Nothing to list yet, so the radar takes the free space.
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Radar(minOf(maxWidth, maxHeight, 300.dp))
         }
-        Text(
-            "KinPulse oximeters appear here only in setup mode.",
-            style = Kp.type.label, color = c.text2, modifier = Modifier.padding(top = 12.dp, start = 4.dp),
-        )
+        Spacer(Modifier.height(16.dp))
+        Panel { Text(SETUP_MODE_HINT, style = Kp.type.label, color = c.text2, modifier = Modifier.padding(vertical = 14.dp)) }
+    } else {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Radar(190.dp, found.map { it.closeness() }, Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(24.dp))
+            Panel {
+                found.forEachIndexed { i, d ->
+                    ListRow(
+                        title = d.label?.let { "Ends in $it" } ?: d.name?.takeIf { it.isNotBlank() } ?: "Pulse oximeter",
+                        subtitle = "${if (d.label != null) "KinPulse Oximeter" else "Other oximeter"} · ${d.distance()}",
+                        last = i == found.lastIndex,
+                        onClick = { onChoose(d) },
+                        lead = { MiniOrb(on = true, size = 36.dp) },
+                        trail = { Chevron() },
+                    )
+                }
+            }
+            Text(SETUP_MODE_HINT, style = Kp.type.label, color = c.text2, modifier = Modifier.padding(top = 12.dp, start = 4.dp))
+        }
     }
+    Spacer(Modifier.height(16.dp))
+    PillButton("I don't see mine", modifier = Modifier.fillMaxWidth(), onClick = onNotListed)
+}
+
+private const val SETUP_MODE_HINT = "KinPulse oximeters appear here only in setup mode."
+
+/** Where a device's dot sits on the radar: 0 = centre, 1 = outer ring. */
+private fun FoundDevice.closeness() = when {
+    rssi >= -60 -> 0.5f
+    rssi >= -80 -> 0.68f
+    else -> 0.88f
 }
 
 private fun FoundDevice.distance() = when {

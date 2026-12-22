@@ -358,6 +358,13 @@ class AppController(
         }
     }
 
+    /** "I don't see mine": stops looking and shows what to check. */
+    fun showNotFound() {
+        if (_ui.value.add !is AddState.Searching) return
+        _ui.update { it.copy(add = AddState.NotFound) }
+        job?.cancel()
+    }
+
     private val adverts = mutableMapOf<String, Advertisement>()
     private var lastPublish = 0L
 

@@ -132,6 +132,17 @@ class AppControllerTest {
         assertEquals(0, room.scanning)
     }
 
+    @Test fun notSeeingMineStopsTheSearchAndCanSearchAgain() = runTest {
+        room.add(Room.Oximeter("a", "KP-SIM-004821", setup = true))
+        val app = controller()
+        app.openAdd(); app.searchForNew(); delay(2_000)
+        app.showNotFound(); delay(1_000)
+        assertIs<AddState.NotFound>(app.ui.value.add)
+        assertEquals(0, room.scanning)
+        app.searchForNew(); delay(2_000)
+        assertEquals(1, assertIs<AddState.Searching>(app.ui.value.add).found.size)
+    }
+
     @Test fun addingSavesTheDeviceAndShowsItsReadings() = runTest {
         val o = room.add(Room.Oximeter("a", "KP-SIM-004821"))
         val app = controller()

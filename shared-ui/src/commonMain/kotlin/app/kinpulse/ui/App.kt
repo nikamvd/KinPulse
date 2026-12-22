@@ -71,6 +71,7 @@ fun KinPulseApp(controller: AppController, reduceMotion: Boolean = false) {
                                 state,
                                 batteryPercent = ui.profile?.batteryPercent,
                                 onSearch = controller::searchForNew,
+                                onNotListed = controller::showNotFound,
                                 onChoose = controller::addDevice,
                                 onFinish = { name -> controller.completeAdd(name); goTo(0) },
                                 onClose = controller::closeAdd,
